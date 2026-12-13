@@ -9,7 +9,7 @@ App estática (HTML/CSS/JS sin build) pensada para el repo GitHub Pages **`meser
 
 ## Qué hace (Fase 1)
 
-- **Login con cuenta real** (Supabase Auth): cada mesera entra con SU correo y contraseña. Se acabó la clave de 4 dígitos.
+- **Login con usuario y contraseña** (Supabase Auth): cada mesera entra con SU usuario y contraseña, **sin correo visible**. Se acabó la clave de 4 dígitos. La app arma sola el identificador interno que Supabase pide: lo que ella escribe, en minúsculas y sin espacios, con `@metates.app` agregado si no trae `@` (ej. `maria` → `maria@metates.app`); si escribe el identificador completo con @, también entra. Las cuentas las crea la dueña en Supabase con ese identificador interno (`<usuario>@metates.app`).
 - **Roles en la base, no en la pantalla:** lee su fila de `mt_perfiles`. Si la cuenta no está registrada, está desactivada o es de dueña, la app no la deja pasar (la dueña tiene su propio despliegue: el panel).
 - **Sesión de turno propia:** si la dueña ya abrió el turno, la mesera inicia (o reanuda) SU sesión con un toque; queda registrada su entrada y su equipo (Burrero 1 o 2, según su perfil). Al terminar, registra su salida. Sin turno abierto, la app le dice que espere a que la dueña lo abra.
 - **Comanda con el menú canónico de la base:** categorías fijas y productos grandes y táctiles, leídos de `mt_menu_categorias` / `mt_menu_productos`. Nada de precios escritos en el código.
@@ -41,7 +41,7 @@ App estática (HTML/CSS/JS sin build) pensada para el repo GitHub Pages **`meser
 
 1. **Que el SQL termine de ejecutarse en Supabase** — proyecto ConectaX (`gizfikiwsjylemdrpvkx`), SQL Editor, correr `../schema.sql`. Verificación: `select count(*) from public.mt_menu_productos;` debe dar **28**.
 2. **Pegar la anon key en `config.js`** — de dónde sale: supabase.com → proyecto ConectaX → **Settings → API** → «anon public». Es pública por diseño; la seguridad la pone RLS. La `service_role` jamás va en esta app.
-3. **Crear la cuenta de la primera mesera** — Supabase → Authentication → Users → Add user (su correo y contraseña), copiar su UUID y registrar su perfil:
+3. **Crear la cuenta de la primera mesera** — la crea la dueña en Supabase → Authentication → Users → Add user, con el identificador interno de la mesera (`<usuario>@metates.app`, ej. `maria@metates.app`) y su contraseña; copiar su UUID y registrar su perfil:
    ```sql
    insert into public.mt_perfiles(id, rol, nombre, equipo)
    values ('<UUID>', 'mesera', '<su nombre>', 'burrero1');  -- o 'burrero2'
@@ -52,7 +52,7 @@ App estática (HTML/CSS/JS sin build) pensada para el repo GitHub Pages **`meser
 ## Orden de la primera prueba
 
 1. La **dueña abre el turno** (desde su panel; mientras el panel no exista, se puede abrir con una fila en `mt_turnos` desde el SQL Editor).
-2. La mesera entra con SU cuenta en SU celular e **inicia su sesión de turno**.
+2. La mesera entra con SU usuario en SU celular e **inicia su sesión de turno**.
 3. Levanta una **comanda de prueba**: un taco de maíz asada, uno de harina mixto, un vampiro con queso y un burro de su equipo, con un «¿para quién es?» de prueba.
 4. Toca **Enviar comanda** → la app muestra el folio que asignó la base.
 5. **Verificarla en la base** (SQL Editor):
