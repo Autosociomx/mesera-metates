@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173322">
+<meta name="robots" content="noindex">
+<title>Mesera · Taquería Los Metates</title>
+<style>
+:root{--base:#173322;--base2:#2e4738;--base3:#455c4e;--acento:#f2b705;--acento2:#d99a00;--crema:#efe6d2;--papel:#fffaf0;--tinta:#1d1a14;--suave:#6b6252;--borde:#ddd0b4;--ok:#2e8b3e;--mal:#c0352b;--aviso:#8b5a00;
+--titulo:"Bahnschrift SemiCondensed","Bahnschrift","Arial Narrow","Roboto Condensed","Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{margin:0;background:#d6ccb2;color:var(--tinta);font:16px/1.4 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;height:100%}
+.oculto{display:none!important}
+button,select,input,textarea{font:inherit}
+.app{max-width:520px;margin:0 auto;height:100vh;height:100dvh;background:var(--crema);display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 0 30px rgba(0,0,0,.25)}
+header.cab{background:var(--base);color:#fff;padding:10px 12px;display:flex;gap:8px;align-items:center;padding-top:max(10px,env(safe-area-inset-top))}
+header.cab .crece{flex:1;min-width:0}
+header.cab h1{margin:0;font:800 22px/1.1 var(--titulo);text-transform:uppercase;letter-spacing:.5px}
+header.cab .sub{color:#c9d3cc;font-size:13px}
+.punto{width:9px;height:9px;border-radius:50%;background:#4caf60;display:inline-block;vertical-align:1px}
+.punto.av{background:var(--acento)}.punto.mal{background:#e03b2b}
+.salir{all:unset;cursor:pointer;font-size:12px;padding:6px 10px;border:1px solid var(--base3);border-radius:8px;color:#d6dccf}
+.cuerpo{flex:1;overflow:auto;position:relative;-webkit-overflow-scrolling:touch}
+.pant{display:none;padding:10px 12px 18px}
+.pant.on{display:block}
+.envio{display:none;background:var(--base);color:#fff;padding:8px 12px;gap:10px;align-items:center;border-top:2px solid var(--acento)}
+.envio.on{display:flex}
+.envio .tot{font:800 25px/1 var(--titulo);color:var(--acento)}
+.envio small{display:block;color:#c9d3cc;font-size:12px}
+.tabbar{display:none;background:var(--base);border-top:2px solid var(--acento);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar.on{display:flex}
+.tabbar button{all:unset;flex:1;text-align:center;padding:7px 2px 6px;color:#d6dccf;font-size:11px;cursor:pointer;position:relative}
+.tabbar button b{display:block;font-size:19px;font-weight:400}
+.tabbar button.on{color:var(--acento);font-weight:700}
+.tabbar button i{position:absolute;top:3px;left:55%;background:var(--mal);color:#fff;font-style:normal;font-size:11px;font-weight:700;border-radius:10px;padding:0 6px}
+h3{font:700 18px/1.2 var(--titulo);margin:12px 0 6px}
+.panel{background:var(--papel);border:1px solid var(--borde);border-radius:12px;padding:10px 12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(60,40,0,.07)}
+.suave{color:var(--suave)}.chico{font-size:13px}
+button.b{min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--borde);background:#fff;color:var(--tinta);font-weight:600;cursor:pointer}
+button.b.prim{background:var(--acento);border-color:var(--acento2);color:var(--base);font-weight:800}
+button.b.oscuro{background:var(--base);border-color:var(--base);color:#fff}
+button.b.mini{min-height:36px;padding:3px 10px;font-size:14px}
+button.b.ancho{width:100%}
+button.b.mal{color:var(--mal);border-color:#e3b3ae}
+button.b:disabled{opacity:.55;cursor:default}
+input[type=text],input[type=password],input[type=search],select,textarea{width:100%;min-height:46px;padding:6px 11px;border:1px solid var(--borde);border-radius:10px;background:#fff;color:var(--tinta)}
+label.et{display:block;font-size:13px;font-weight:700;color:var(--suave);margin:8px 0 3px}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fila .crece{flex:1;min-width:0}
+.aviso{border-radius:10px;padding:9px 12px;margin:8px 0;font-size:14px}
+.aviso.info{background:#fff3cf;border:1px solid #e6cf85;color:var(--aviso)}
+.aviso.ok{background:#e1f3e4;border:1px solid #a9d6b1;color:#1f6e30}
+.aviso.mal{background:#fbe3e0;border:1px solid #e3a8a1;color:#8b1c14}
+.etq{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:20px;background:#eee;white-space:nowrap}
+.e-Nueva,.e-Prep,.e-Mal{background:#fde0dc;color:#8b1c14}.e-Lista{background:#dcf0e0;color:#1f6e30}.e-Cobrada{background:#1f6e30;color:#fff}.e-Cancelada{background:#ddd;color:#555}
+.e-Imp{background:#dcf0e0;color:#1f6e30}.e-Pend{background:#fff3cf;color:var(--aviso)}.e-Cuenta{background:#dbe8f7;color:#1a4f8b}
+
+/* ---------- entrar / alta ---------- */
+#p-entrar,#p-config,#p-cargando{background:linear-gradient(180deg,var(--base),#0f2217);color:#eef1f5;min-height:100%;padding:24px 18px 20px}
+.logo{text-align:center;margin:6px 0 18px}
+.logo .m{font-size:54px;font-weight:900;color:var(--acento);line-height:1}
+.logo .n{font:700 28px/1.05 var(--titulo);text-transform:uppercase}
+.logo .c{color:var(--acento);font-size:14px;margin-top:2px}
+.tarjeta{background:var(--papel);color:var(--tinta);border-radius:14px;padding:14px 14px 16px}
+.tarjeta h2{font:800 20px var(--titulo);text-transform:uppercase;margin:0 0 4px}
+.pestanas{display:flex;gap:6px;margin-bottom:8px}
+.pestanas button{all:unset;flex:1;text-align:center;cursor:pointer;padding:10px 4px;border-radius:10px;border:1px solid var(--borde);font:700 17px var(--titulo);text-transform:uppercase;background:#fff}
+.pestanas button.on{background:var(--acento);border-color:var(--acento2);color:var(--base)}
+.pie-login{text-align:center;color:#a9b8ad;font-size:13px;margin-top:16px}
+.verpass{position:relative}.verpass input{padding-right:70px}.verpass button{all:unset;position:absolute;right:4px;top:4px;cursor:pointer;font-size:13px;font-weight:700;color:var(--suave);padding:11px 10px}
+
+/* ---------- espera / cerrado ---------- */
+.centro{text-align:center;padding:36px 14px}
+.centro .ico{font-size:58px;line-height:1}
+.centro h2{font:800 24px/1.15 var(--titulo);text-transform:uppercase;margin:12px 0 6px}
+.giro{display:inline-block;width:18px;height:18px;border:3px solid var(--borde);border-top-color:var(--acento2);border-radius:50%;animation:g 1s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes g{to{transform:rotate(360deg)}}
+
+/* ---------- mesas ---------- */
+.mesas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mesa{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid var(--borde);border-radius:14px;background:var(--papel);padding:10px 12px;min-height:104px;display:flex;flex-direction:column;justify-content:space-between}
+.mesa .n{font:800 36px/1 var(--titulo)}
+.mesa .s{font-size:13px;color:var(--suave);line-height:1.25}
+.mesa .s b{color:var(--tinta)}
+.mesa.mia{border-color:var(--acento2);background:#fff3cf}
+.mesa.otra{background:#e7e1d1;color:#7a7160}
+.mesa.sel{outline:3px solid var(--base)}
+.leyenda{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--suave);margin:10px 2px 0}
+.leyenda i{display:inline-block;width:11px;height:11px;border-radius:3px;border:2px solid var(--borde);vertical-align:-1px;margin-right:4px;background:var(--papel)}
+.leyenda i.m{border-color:var(--acento2);background:#fff3cf}.leyenda i.o{background:#e7e1d1}
+
+/* ---------- comanda ---------- */
+.pers{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.pers button{min-height:46px;padding:3px 12px;border-radius:10px;border:1px solid var(--borde);background:#fff;font-weight:700;cursor:pointer;line-height:1.1}
+.pers button small{display:block;font-size:11px;font-weight:600;color:var(--suave)}
+.pers button.on{background:var(--acento);border-color:var(--acento2);color:var(--base)}
+.pers button.on small{color:var(--base)}
+.pers button.mas{border-style:dashed;color:var(--suave)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;margin:2px -2px}
+.tabs button{white-space:nowrap;min-height:40px}
+.platos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.plato{all:unset;box-sizing:border-box;position:relative;cursor:pointer;background:#fff;border:1px solid var(--borde);border-radius:10px;padding:8px 10px;min-height:76px;display:flex;flex-direction:column;justify-content:center}
+.plato b{font-size:15px;line-height:1.2}
+.plato .pr{font:800 16px var(--titulo);color:var(--aviso)}
+.plato small{color:var(--suave);font-size:12px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.plato .bd{position:absolute;right:6px;top:6px;background:var(--base);color:#fff;border-radius:12px;font-size:12px;font-weight:700;padding:0 7px}
+.pblock{background:var(--papel);border:1px solid var(--borde);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.pblock .ph{background:var(--base);color:#fff;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font:800 17px var(--titulo);text-transform:uppercase}
+.pblock .ph span{color:var(--acento)}
+.pblock .pb{padding:2px 10px}
+.rr{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #eee}
+.rr:last-child{border-bottom:0}
+.rr .tx{flex:1;min-width:0}.rr .tx b{display:block}.rr .tx small{color:var(--suave);display:block;line-height:1.25}
+.rr .pr{font-weight:700;white-space:nowrap}
+.mm{display:flex;align-items:center;gap:2px}
+.mm button{all:unset;cursor:pointer;width:32px;height:32px;text-align:center;border:1px solid var(--borde);border-radius:8px;background:#fff;font-weight:800;line-height:30px}
+.mm span{min-width:24px;text-align:center;font-weight:800}
+
+/* ---------- hoja de armado ---------- */
+.velo{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:40;display:flex;align-items:flex-end}
+.hoja{background:var(--crema);width:100%;max-height:92%;overflow:auto;border-radius:16px 16px 0 0;padding:12px 12px 0}
+.hoja .grupo{margin-top:10px}.hoja .grupo>b{font-size:12px;color:var(--suave);text-transform:uppercase;letter-spacing:.3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.chips button{min-height:40px;padding:3px 11px;font-weight:600;border-radius:10px;border:1px solid var(--borde);background:#fff;cursor:pointer}
+.chips button.on{background:var(--acento);border-color:var(--acento2);color:var(--base)}
+.pie-hoja{position:sticky;bottom:0;background:var(--crema);padding:10px 0 12px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;border-top:1px solid var(--borde);margin-top:12px}
+.pie-hoja .mm{flex:1}.pie-hoja .mm button{width:40px;height:40px;line-height:38px;font-size:20px}.pie-hoja .mm span{min-width:34px;font-size:20px}
+.pie-hoja .grande{flex:1 1 100%;min-height:50px;font-size:17px}
+
+/* ---------- enviada / pasos ---------- */
+.gran-ok{width:70px;height:70px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:40px;margin:0 auto}
+.gran-ok.cola{background:var(--acento2)}
+.pasos{list-style:none;margin:6px 0 0;padding:0}
+.pasos li{display:flex;gap:10px;padding:7px 0;align-items:flex-start}
+.pasos .bola{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:#ddd;color:#777;flex:0 0 26px}
+.pasos li.hecho .bola{background:var(--ok);color:#fff}
+.pasos li.ahora .bola{background:var(--acento);color:var(--base)}
+.pasos li small{display:block;color:var(--suave)}
+.pasos li.nada{opacity:.55}
+
+/* ---------- mis comandas ---------- */
+.cmd{background:var(--papel);border:1px solid var(--borde);border-left:6px solid var(--acento);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.cmd.lista{border-left-color:var(--ok)}.cmd.cobrada{border-left-color:#1f6e30;opacity:.85}.cmd.cancelada{border-left-color:#999;opacity:.7}.cmd.mala{border-left-color:var(--mal)}
+.cmd .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cmd .t b{font:800 22px var(--titulo)}
+.cmd .t span{font:800 18px var(--titulo);color:var(--aviso)}
+.cmd .e{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.sub-cmd{border-top:1px dashed var(--borde);margin-top:8px;padding-top:6px}
+details{margin:6px 0}details summary{cursor:pointer;font-weight:600;font-size:14px}
+.det-lin{display:flex;gap:6px;font-size:13px;padding:1px 0}.det-lin .crece{flex:1}
+.det-p{font:700 13px var(--titulo);text-transform:uppercase;color:var(--suave);margin-top:6px}
+.banda{padding:6px 12px;font-size:13px;font-weight:600;text-align:center}
+.banda.mal{background:#fbe3e0;color:#8b1c14}.banda.av{background:#fff3cf;color:var(--aviso)}
+.pie{background:#e8dfc9;border-top:1px solid var(--borde);padding:6px 12px 8px;font-size:11px;color:var(--suave);line-height:1.3}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="cab oculto" id="cab">
+    <div class="crece"><h1 id="cabTit">Mesas</h1><div class="sub"><span class="punto" id="pTurno"></span> <span id="tTurno">Turno</span> · <span id="cabSub"></span></div></div>
+    <button class="salir" id="bSalir">Salir</button>
+  </header>
+  <div class="banda mal oculto" id="banda"></div>
+
+  <div class="cuerpo" id="cuerpo">
+
+    <section class="pant on" id="p-cargando"><div class="centro" style="color:#eef1f5"><div class="logo"><div class="m">M</div><div class="n">Taquería Los<br>Metates</div></div><p><span class="giro"></span>Conectando…</p></div></section>
+
+    <section class="pant" id="p-config">
+      <div class="logo"><div class="m">M</div><div class="n">Taquería Los<br>Metates</div><div class="c">Panel de la mesera</div></div>
+      <div class="tarjeta"><h2>Falta conectar la página</h2>
+        <p>Esta página todavía no sabe a qué base de datos conectarse. Quien la instaló debe llenar el archivo <b>config-pos.js</b> con la dirección del proyecto de Supabase y su llave pública.</p>
+        <p class="suave chico" style="margin-bottom:0">Las instrucciones están en el archivo LEEME.</p></div>
+    </section>
+
+    <!-- ===== ENTRAR / DARME DE ALTA ===== -->
+    <section class="pant" id="p-entrar">
+      <div class="logo"><div class="m">M</div><div class="n">Taquería Los<br>Metates</div><div class="c">Tepic, Nayarit · Panel de la mesera</div></div>
+      <div class="tarjeta">
+        <div class="pestanas"><button id="tEntrar" class="on">Entrar</button><button id="tAlta">Darme de alta</button></div>
+        <div id="fEntrar">
+          <label class="et" for="usr">Usuario</label>
+          <input type="text" id="usr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tu usuario">
+          <label class="et" for="pas">Contraseña</label>
+          <div class="verpass"><input type="password" id="pas" autocomplete="current-password" placeholder="Tu contraseña"><button type="button" data-ver="pas">Ver</button></div>
+          <div class="aviso mal oculto" id="errLogin"></div>
+          <button class="b prim ancho" style="margin-top:14px;min-height:50px;font-size:18px" id="bEntrar">Entrar</button>
+        </div>
+        <div id="fAlta" class="oculto">
+          <div class="suave chico">Solo la primera vez. La dueña te da el código de altas.</div>
+          <label class="et" for="aNom">Tu nombre</label>
+          <input type="text" id="aNom" autocomplete="given-name" maxlength="30" placeholder="Por ejemplo: Ana">
+          <label class="et" for="aUsr">Usuario (para entrar)</label>
+          <input type="text" id="aUsr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" placeholder="ana">
+          <label class="et" for="aPas">Contraseña (mínimo 4 letras o números)</label>
+          <div class="verpass"><input type="password" id="aPas" autocomplete="new-password" placeholder="Invéntala y apréndetela"><button type="button" data-ver="aPas">Ver</button></div>
+          <label class="et" for="aCod">Código de altas</label>
+          <input type="text" id="aCod" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Te lo da la dueña">
+          <div class="aviso mal oculto" id="errAlta"></div>
+          <button class="b prim ancho" style="margin-top:14px;min-height:50px;font-size:18px" id="bAlta">Darme de alta y entrar</button>
+        </div>
+      </div>
+      <div class="pie-login">Solo puedes mandar comandas cuando la dueña abre el turno.</div>
+    </section>
+
+    <!-- ===== ESPERANDO TURNO ===== -->
+    <section class="pant" id="p-espera">
+      <div class="centro">
+        <div class="ico">⏳</div>
+        <h2 id="esperaTit">Hola</h2>
+        <p style="font-size:18px;margin:4px 0">La dueña todavía no abre el turno.</p>
+        <p class="suave">Cuando lo abra, esta pantalla cambia sola y podrás levantar comandas.</p>
+        <p class="suave chico" style="margin-top:18px"><span class="giro"></span><span id="esperaEst">Revisando…</span></p>
+        <div style="margin-top:18px"><button class="b" id="bEsperaMis">Ver mis comandas de hoy</button></div>
+      </div>
+    </section>
+
+    <!-- ===== MESAS ===== -->
+    <section class="pant" id="p-mesas">
+      <div id="avisoBorrador"></div>
+      <div class="mesas" id="mesas"></div>
+      <div class="leyenda"><span><i></i>Libre</span><span><i class="m"></i>Tuya, con comanda</span><span><i class="o"></i>De otra mesera</span></div>
+      <p class="suave chico" style="margin-top:12px">Toca una mesa para empezar una comanda, o tu mesa ocupada para agregarle más.</p>
+    </section>
+
+    <!-- ===== COMANDA ===== -->
+    <section class="pant" id="p-comanda">
+      <div class="panel">
+        <div class="fila"><label class="et crece" style="margin:0">¿Para quién es?</label><button class="b mini" id="bCambiarMesa">Cambiar mesa</button></div>
+        <div class="pers" id="pers"></div>
+      </div>
+      <div class="tabs" id="tabs"></div>
+      <div class="platos" id="platos"></div>
+      <h3 id="tituloCarrito">Comanda</h3>
+      <div id="carrito"></div>
+      <div id="errEnviar"></div>
+      <label class="et" for="notaGen">Nota para toda la comanda (opcional)</label>
+      <input type="text" id="notaGen" maxlength="120" placeholder="Por ejemplo: llevan prisa">
+    </section>
+
+    <!-- ===== ENVIADA ===== -->
+    <section class="pant" id="p-enviada"></section>
+
+    <!-- ===== MIS COMANDAS ===== -->
+    <section class="pant" id="p-mis"></section>
+
+    <!-- ===== TURNO CERRADO ===== -->
+    <section class="pant" id="p-cerrado">
+      <div class="centro">
+        <div class="ico">🔒</div>
+        <h2>El turno se cerró</h2>
+        <p style="font-size:18px;margin:4px 0" id="cerradoTxt">La dueña cerró el turno.</p>
+        <p class="suave">Ya no puedes mandar comandas. Lo que mandaste hoy sigue guardado y la dueña lo tiene en su panel.</p>
+        <div style="margin-top:20px" class="fila"><button class="b crece" id="bCerradoMis">Ver mis comandas</button><button class="b prim crece" id="bCerradoSalir">Salir</button></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="envio" id="envio">
+    <div style="flex:1;min-width:0"><div class="tot" id="totEnvio">$0</div><small id="subEnvio"></small></div>
+    <button class="b prim" style="min-height:50px;font-size:17px;padding:6px 20px" id="bEnviar">Enviar comanda</button>
+  </div>
+  <nav class="tabbar" id="tabbar">
+    <button data-t="mesas"><b>🍽️</b>Mesas</button>
+    <button data-t="comanda"><b>📝</b>Comanda<i class="oculto" id="bdCarro"></i></button>
+    <button data-t="mis"><b>📋</b>Mis comandas<i class="oculto" id="bdMis"></i></button>
+  </nav>
+  <div class="pie oculto" id="pie"><b>Para:</b> Taquería Los Metates · <b>Entrega:</b> Claude, por encargo de Miguel Pérez, <span id="fechaEntrega"></span> · <b>Qué sigue:</b> probar con las meseras y la impresora real · Panel de la mesera v1.0</div>
+  <div class="velo oculto" id="velo"><div class="hoja" id="hoja"></div></div>
+</div>
+
+<script src="config-pos.js"></script>
+<script>
+'use strict';
+const VERSION = 'Panel de la mesera 1.0';
+const BASE = {"negocio":"Taquería Los Metates","ciudad":"Tepic","mesas":["1","2","3","4","5","6","7","8"],"categorias":["Tacos","Quesadillas","Vampiros","Burros","Pellizcadas","Sincronizadas","Extras","Bebidas"],"productos":[{"id":"t-taco","nombre":"Tacos","cat":"Tacos","precio":32,"desc":"Maíz o harina; asada, chorizo o mixto.","activo":true,"opciones":[{"clave":"tortilla","nombre":"Tortilla","tipo":"una","valores":[{"v":"maiz","nombre":"De maíz"},{"v":"harina","nombre":"De harina"}],"pred":"maiz"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"pepino","nombre":"Sin pepino"},{"v":"rabanos","nombre":"Sin rábanos"},{"v":"limon","nombre":"Sin limón"}],"pred":[]},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"En el taco"},{"v":"aparte","nombre":"Aparte"}],"pred":"aparte"}],"combinaciones":[{"cuando":{"tortilla":"maiz","carne":"asada"},"precio":32},{"cuando":{"tortilla":"maiz","carne":"chorizo"},"precio":35},{"cuando":{"tortilla":"maiz","carne":"mixto"},"precio":35},{"cuando":{"tortilla":"harina","carne":"asada"},"precio":45},{"cuando":{"tortilla":"harina","carne":"chorizo"},"precio":50},{"cuando":{"tortilla":"harina","carne":"mixto"},"precio":50}],"desde":true,"admiteExtras":true},{"id":"t-nayar","nombre":"Taco Nayar","cat":"Tacos","precio":95,"desc":"Tortilla grande.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"pepino","nombre":"Sin pepino"},{"v":"rabanos","nombre":"Sin rábanos"},{"v":"limon","nombre":"Sin limón"}],"pred":[]},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"En el taco"},{"v":"aparte","nombre":"Aparte"}],"pred":"aparte"}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"q-quesadilla","nombre":"Quesadillas","cat":"Quesadillas","precio":70,"desc":"Maíz o harina; asada, chorizo o mixta.","activo":true,"opciones":[{"clave":"tortilla","nombre":"Tortilla","tipo":"una","valores":[{"v":"maiz","nombre":"De maíz"},{"v":"harina","nombre":"De harina"}],"pred":"maiz"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixta","nombre":"Mixta"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"tortilla":"maiz","carne":"asada"},"precio":70},{"cuando":{"tortilla":"maiz","carne":"chorizo"},"precio":75},{"cuando":{"tortilla":"maiz","carne":"mixta"},"precio":75},{"cuando":{"tortilla":"harina","carne":"asada"},"precio":75},{"cuando":{"tortilla":"harina","carne":"chorizo"},"precio":80},{"cuando":{"tortilla":"harina","carne":"mixta"},"precio":80}],"desde":true,"admiteExtras":true},{"id":"qm-natural","nombre":"Quesadilla de maíz natural","cat":"Quesadillas","precio":50,"desc":"","activo":true,"opciones":[{"clave":"tortilla","nombre":"Tortilla","tipo":"una","valores":[{"v":"maiz","nombre":"De maíz"},{"v":"harina","nombre":"De harina"}],"pred":"maiz"}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"q-metate","nombre":"Quesadilla Metate","cat":"Quesadillas","precio":130,"desc":"Tortilla grande con costra de queso, carne a elegir y frijol.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"carne":"asada"},"precio":130},{"cuando":{"carne":"chorizo"},"precio":130},{"cuando":{"carne":"mixto"},"precio":140}],"desde":true,"admiteExtras":true},{"id":"v-vampiro","nombre":"Vampiro","cat":"Vampiros","precio":55,"desc":"Con o sin queso; asada, chorizo o mixto.","activo":true,"opciones":[{"clave":"queso","nombre":"Queso","tipo":"una","valores":[{"v":"sin","nombre":"Sin queso"},{"v":"con","nombre":"Con queso"}],"pred":"sin"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"queso":"sin","carne":"asada"},"precio":55},{"cuando":{"queso":"sin","carne":"chorizo"},"precio":60},{"cuando":{"queso":"sin","carne":"mixto"},"precio":60},{"cuando":{"queso":"con","carne":"asada"},"precio":60},{"cuando":{"queso":"con","carne":"chorizo"},"precio":65},{"cuando":{"queso":"con","carne":"mixto"},"precio":65}],"desde":false,"admiteExtras":true},{"id":"b-metate","nombre":"Burro Metate","cat":"Burros","precio":150,"desc":"Costra de queso, carne al carbón, arroz o frijol. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"ambos"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":10}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-metatito","nombre":"Burro Metatito","cat":"Burros","precio":83,"desc":"Chico. No lleva aderezo; agregarlo cuesta $20.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"ambos"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":5}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"sin","nombre":"Sin aderezo"},{"v":"suave","nombre":"Suave · chipotle","extra":20},{"v":"picante","nombre":"Picante · habanero","extra":20}],"pred":"sin"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-compostela","nombre":"Burro Compostela","cat":"Burros","precio":200,"desc":"Con chile relleno. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"ambos"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":10}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"chile-relleno","nombre":"Sin chile relleno"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-sanblas","nombre":"Burro San Blas","cat":"Burros","precio":240,"desc":"Camarón y carne, arroz, Philadelphia o aguacate. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"arroz"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"philadelphia","nombre":"Sin Philadelphia"},{"v":"aguacate","nombre":"Sin aguacate"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-bahia","nombre":"Burro Bahía","cat":"Burros","precio":270,"desc":"Solo camarón, Philadelphia, aguacate y arroz. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"philadelphia","nombre":"Sin Philadelphia"},{"v":"aguacate","nombre":"Sin aguacate"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-tepic","nombre":"Burro Tepic","cat":"Burros","precio":235,"desc":"Philadelphia y carne a elegir. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":10}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"philadelphia","nombre":"Sin Philadelphia"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-ixtlan","nombre":"Burro Ixtlán","cat":"Burros","precio":215,"desc":"Sin salsas: solo su aderezo a elegir.","activo":true,"opciones":[{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"salchicha-jumbo","nombre":"Sin salchicha jumbo"},{"v":"chorizo","nombre":"Sin chorizo"},{"v":"papas","nombre":"Sin papas"},{"v":"queso-para-nachos","nombre":"Sin queso para nachos"},{"v":"cheetos-flamin-hot","nombre":"Sin Cheetos Flamin Hot"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-xalisco","nombre":"Burro Xalisco","cat":"Burros","precio":240,"desc":"Jamón, torta de huevo, salchicha, asada. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"torta","nombre":"Torta de huevo","tipo":"una","valores":[{"v":"con","nombre":"Con torta de huevo"},{"v":"sin","nombre":"Sin torta de huevo"}],"pred":"con"},{"clave":"verdura","nombre":"Verdura","tipo":"una","valores":[{"v":"con","nombre":"Con verdura"},{"v":"sin","nombre":"Sin verdura"}],"pred":"con"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"jamon","nombre":"Sin jamón"},{"v":"salchicha-jumbo","nombre":"Sin salchicha jumbo"},{"v":"queso-amarillo","nombre":"Sin queso amarillo"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-nayar","nombre":"Burro Nayar","cat":"Burros","precio":690,"desc":"Todas las salsas, siempre aparte. Hasta 4 aderezos incluidos.","activo":true,"opciones":[{"clave":"aderezos","nombre":"Aderezos (4 incluidos)","tipo":"una","valores":[{"v":"2s2p","nombre":"2 suaves y 2 picantes"},{"v":"4s","nombre":"4 suaves"},{"v":"4p","nombre":"4 picantes"},{"v":"3s1p","nombre":"3 suaves y 1 picante"},{"v":"1s3p","nombre":"1 suave y 3 picantes"}],"pred":"2s2p"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"chiles-rellenos","nombre":"Sin chiles rellenos"},{"v":"philadelphia","nombre":"Sin Philadelphia"},{"v":"aguacate","nombre":"Sin aguacate"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"p-pellizcada","nombre":"Pellizcadas","cat":"Pellizcadas","precio":55,"desc":"Chica o grande; asada, chorizo o mixta.","activo":true,"opciones":[{"clave":"tamano","nombre":"Tamaño","tipo":"una","valores":[{"v":"chica","nombre":"Chica"},{"v":"grande","nombre":"Grande"}],"pred":"chica"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"tamano":"chica","carne":"asada"},"precio":55},{"cuando":{"tamano":"chica","carne":"chorizo"},"precio":55},{"cuando":{"tamano":"chica","carne":"mixto"},"precio":60},{"cuando":{"tamano":"grande","carne":"asada"},"precio":85},{"cuando":{"tamano":"grande","carne":"chorizo"},"precio":85},{"cuando":{"tamano":"grande","carne":"mixto"},"precio":90}],"desde":true,"admiteExtras":true},{"id":"s-metate","nombre":"Sincronizada Metate","cat":"Sincronizadas","precio":180,"desc":"2 tortillas grandes, costra de queso, frijol y carne.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"carne":"asada"},"precio":180},{"cuando":{"carne":"chorizo"},"precio":180},{"cuando":{"carne":"mixto"},"precio":190}],"desde":true,"admiteExtras":true},{"id":"s-nayar","nombre":"Sincronizada Nayar","cat":"Sincronizadas","precio":370,"desc":"Base de guacamole, carne a elegir, bañada con aderezo.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"carne":"asada"},"precio":370},{"cuando":{"carne":"chorizo"},"precio":370},{"cuando":{"carne":"mixto"},"precio":380}],"desde":true,"admiteExtras":true},{"id":"ex-aderezo","nombre":"Aderezo extra","cat":"Extras","precio":20,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-guacamole","nombre":"Orden de guacamole","cat":"Extras","precio":80,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-cebollita","nombre":"Orden de cebollita guisada","cat":"Extras","precio":40,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-cebollita-media","nombre":"1/2 orden de cebollita guisada","cat":"Extras","precio":25,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-chorizo","nombre":"Pieza de chorizo","cat":"Extras","precio":40,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-tortilla","nombre":"Tortilla extra","cat":"Extras","precio":5,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-agua","nombre":"Agua fresca 1/2 L","cat":"Bebidas","precio":25,"desc":"Del sabor del día.","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-agua-1l","nombre":"Agua fresca 1 L","cat":"Bebidas","precio":40,"desc":"Del sabor del día.","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-refresco","nombre":"Refresco","cat":"Bebidas","precio":30,"desc":"","activo":true,"opciones":[{"clave":"refresco","nombre":"Refresco","tipo":"una","valores":[{"v":"coca","nombre":"Coca-Cola"},{"v":"coca-zero","nombre":"Coca-Cola Zero"},{"v":"fresca","nombre":"Fresca"},{"v":"sprite","nombre":"Sprite"},{"v":"mundet","nombre":"Sidral Mundet"},{"v":"delaware","nombre":"Delaware Punch"},{"v":"fuze-durazno","nombre":"Fuze Tea durazno"},{"v":"fuze-limon","nombre":"Fuze Tea limón"}],"pred":"coca"}],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-jugo","nombre":"Jugo","cat":"Bebidas","precio":30,"desc":"","activo":true,"opciones":[{"clave":"jugo","nombre":"Jugo","tipo":"una","valores":[{"v":"durazno","nombre":"Durazno"},{"v":"manzana","nombre":"Manzana"}],"pred":"durazno"}],"combinaciones":[],"desde":false,"admiteExtras":false}],"extras":[{"id":"aderezo","nombre":"Aderezo extra","precio":20},{"id":"guacamole","nombre":"Guacamole","precio":80},{"id":"cebollita","nombre":"Cebollita guisada","precio":40},{"id":"cebollita-media","nombre":"1/2 orden de cebollita","precio":25},{"id":"chorizo","nombre":"Pieza de chorizo","precio":40},{"id":"tortilla","nombre":"Tortilla extra","precio":5}],"carta":{"fuente":"taqueria-los-metates-pedidos.html (enviado por Miguel el 12-dic-2026)","nota":"Precios y opciones tal como vienen en esa página."}};
+const CFG = BASE;
+/* =====================================================================
+   Utilidades y reglas de precio (iguales en la mesera y en la dueña)
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const r2 = n => Math.round(n * 100) / 100;
+const p2 = n => String(n).padStart(2, '0');
+const iso = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+const hoyStr = () => iso().slice(0, 10);
+const aLocal = s => !s ? '' : (/(Z|[+-]\d\d(:?\d\d)?)$/.test(String(s)) ? iso(new Date(s)) : String(s));   // "2026-12-14T21:03:44+00:00" → hora de este aparato
+const horaDe = s => (String(s || '').match(/T(\d\d:\d\d)/) || [])[1] || '';
+const pesos = n => '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const monto2 = n => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const lista = x => Array.isArray(x) ? x : (x == null ? [] : [x]);
+const sinAcentoTxt = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/º/g, 'o').replace(/[¿¡]/g, '');
+let lsOk = true;
+function leer(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { lsOk = false; return def; } }
+function guardar(k, v) { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { lsOk = false; return false; } }
+let OFFSET_SRV = 0;                                  // reloj del servidor − reloj de este aparato
+const ahoraSrv = () => Date.now() + OFFSET_SRV;
+function hace(ms) { const m = Math.max(0, Math.floor((ahoraSrv() - ms) / 60000)); return m < 1 ? 'Ahora' : m < 60 ? 'Hace ' + m + ' min' : 'Hace ' + Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; }
+const uuid4 = () => (crypto.randomUUID ? crypto.randomUUID() : ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
+
+const producto = id => CFG.productos.find(p => p.id === id) || null;
+const nomPers = n => n > 0 ? 'PERSONA ' + n : 'TODA LA MESA';
+const hayPersonas = items => lista(items).some(it => it.persona > 0);
+function porPersona(arr, f) {            // [[persona, [elementos]]]: 1, 2, 3… y al final "toda la mesa" (0)
+  f = f || (x => x); const m = new Map();
+  for (const x of arr) { const k = f(x).persona || 0; if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
+  return [...m.entries()].sort((a, b) => (a[0] || 1e9) - (b[0] || 1e9));
+}
+const eleccionesPred = p => { const e = {}; for (const o of lista(p.opciones)) e[o.clave] = o.tipo === 'una' ? o.pred : lista(o.pred).slice(); return e; };
+const tieneArmado = p => lista(p.opciones).length > 0 || (p.admiteExtras && CFG.extras.length > 0);
+const claveRen = r => r.pid + '|' + JSON.stringify(r.elecciones) + '|' + r.extras.slice().sort().join(',') + '|' + r.nota + '|' + (r.persona || 0);
+
+/* Precio de un renglón (misma regla que la central: Precio-Renglon) */
+function precioRenglon(p, elec, extrasIn) {
+  elec = elec || {};
+  const sel = {}, mods = [], cargos = []; let suma = 0;
+  for (const o of lista(p.opciones)) {
+    const vals = lista(o.valores);
+    if (o.tipo === 'una') {
+      const v = elec[o.clave] || o.pred;
+      const val = vals.find(x => x.v === v);
+      if (!val) return { ok: false, error: 'Opción no válida en ' + p.nombre + ': ' + o.nombre };
+      sel[o.clave] = v; mods.push(o.nombre + ': ' + val.nombre);
+      const ex = Number(val.extra) || 0; if (ex > 0) { suma += ex; cargos.push({ nombre: val.nombre, monto: ex }); }
+    } else {
+      const elegidos = (o.clave in elec) ? lista(elec[o.clave]) : lista(o.pred);
+      const lst = [], nombres = [];
+      for (const y of elegidos) {
+        if (lst.includes(y)) continue;
+        const val = vals.find(x => x.v === y);
+        if (!val) return { ok: false, error: 'Opción no válida en ' + p.nombre + ': ' + o.nombre };
+        lst.push(y); nombres.push(val.nombre);
+        const ex = Number(val.extra) || 0; if (ex > 0) { suma += ex; cargos.push({ nombre: val.nombre, monto: ex }); }
+      }
+      sel[o.clave] = lst; if (nombres.length) mods.push(o.nombre + ': ' + nombres.join(', '));
+    }
+  }
+  let base = Number(p.precio) || 0;
+  for (const cb of lista(p.combinaciones)) { if (Object.keys(cb.cuando).every(k => String(sel[k]) === String(cb.cuando[k]))) { base = Number(cb.precio); break; } }
+  const exLista = [];
+  for (const y of lista(extrasIn)) {
+    if (!y || exLista.includes(y)) continue;
+    if (!p.admiteExtras) return { ok: false, error: p.nombre + ' no lleva extras' };
+    const x = CFG.extras.find(e => e.id === y);
+    if (!x) return { ok: false, error: 'Extra no válido: ' + y };
+    if (exLista.length >= 10) break;
+    exLista.push(y); suma += Number(x.precio); mods.push('+ ' + x.nombre); cargos.push({ nombre: x.nombre, monto: Number(x.precio) });
+  }
+  return { ok: true, unit: r2(base + suma), mods, cargos, elecciones: sel, extras: exLista };
+}
+
+/* =====================================================================
+   Conexión con Supabase. Sin bibliotecas de terceros: solo fetch.
+   Cada función de la base se llama por https://<proyecto>.supabase.co/rest/v1/rpc/<función>
+   con la llave pública (la "anon" / "publishable", que es pública por diseño).
+   ===================================================================== */
+const MT = window.METATES || {};
+const API = String(MT.url || '').trim().replace(/\/+$/, '');
+const LLAVE = String(MT.key || '').trim();
+const CONFIG_OK = (/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(API) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(API)) && LLAVE.length >= 20 && !/PEGA/i.test(LLAVE + API);
+class ErrRed extends Error { constructor(m, http) { super(m); this.red = !http; this.http = http || 0; } }
+async function rpc(fn, p, ms) {
+  const h = { 'Content-Type': 'application/json', apikey: LLAVE };
+  if (/^eyJ/.test(LLAVE)) h.Authorization = 'Bearer ' + LLAVE;      // llave anterior (JWT); la nueva "sb_publishable_…" solo va en apikey
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms || 12000);
+  let r;
+  try { r = await fetch(API + '/rest/v1/rpc/' + fn, { method: 'POST', headers: h, body: JSON.stringify({ p: p || {} }), signal: ctl.signal }); }
+  catch (e) { throw new ErrRed(e.name === 'AbortError' ? 'Tardó demasiado en responder' : 'Sin conexión'); }
+  finally { clearTimeout(to); }
+  let j = null; try { j = await r.json(); } catch (e) { /* respuesta vacía */ }
+  if (!r.ok) {
+    const m = (j && (j.message || j.hint)) || ('Error ' + r.status);
+    throw new ErrRed(r.status === 404 ? 'Falta correr el archivo SQL en Supabase (no existe la función ' + fn + ').' : r.status === 401 || r.status === 403 ? 'La llave pública de config-pos.js no es válida para este proyecto.' : m, r.status);
+  }
+  return j;
+}
+
+/* =====================================================================
+   Estado de este aparato (localStorage)
+   ===================================================================== */
+const LS = { ses: 'mm.ses.v1', sal: 'mm.salida.v1', bor: 'mm.borrador.v1' };
+let SES = leer(LS.ses, null);                    // { token, mesera:{id,nombre,usuario,equipo} }
+let SALIDA = leer(LS.sal, []);                   // comandas que todavía no se confirmaron en el servidor
+let SYNC = null, ONLINE = true, ERR_SERV = '';
+let pantalla = 'cargando', turnoPrev = null, enSync = false, timerSync = null;
+let mesaSel = '', carrito = [], nPers = 0, persSel = 0, cat = null, armando = null, ultimoInfo = null, enviando = false;
+const guardarSalida = () => guardar(LS.sal, SALIDA);
+const misSalida = () => SES ? SALIDA.filter(x => x.mid === SES.mesera.id) : [];
+
+function guardarBorrador() {
+  if (!SES) return;
+  guardar(LS.bor, (carrito.length || mesaSel) ? { mid: SES.mesera.id, mesa: mesaSel, carrito, nPers, persSel, nota: $('notaGen').value } : null);
+}
+function cargarBorrador() {
+  const b = leer(LS.bor, null); mesaSel = ''; carrito = []; nPers = 0; persSel = 0; $('notaGen').value = '';
+  if (!b || !SES || b.mid !== SES.mesera.id) return;
+  mesaSel = CFG.mesas.includes(b.mesa) ? b.mesa : '';
+  carrito = lista(b.carrito).filter(r => producto(r.pid));
+  nPers = b.nPers || 0; persSel = b.persSel || 0; $('notaGen').value = b.nota || '';
+}
+function limpiarCarrito() { carrito = []; nPers = 0; persSel = 0; $('notaGen').value = ''; guardarBorrador(); }
+
+/* =====================================================================
+   Pantallas
+   ===================================================================== */
+const PANT = {
+  cargando: {}, config: {}, entrar: {},
+  espera: { tit: 'Esperando turno', cab: 1 },
+  mesas: { tit: 'Mesas', cab: 1, tab: 'mesas' },
+  comanda: { tit: 'Comanda', cab: 1, tab: 'comanda', env: 1 },
+  enviada: { tit: 'Comanda enviada', cab: 1, tab: 'enviada' },
+  mis: { tit: 'Mis comandas', cab: 1, tab: 'mis' },
+  cerrado: { tit: 'Turno cerrado', cab: 1 }
+};
+function ir(p) {
+  pantalla = p; const d = PANT[p];
+  document.querySelectorAll('.pant').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
+  $('cab').classList.toggle('oculto', !d.cab);
+  $('tabbar').classList.toggle('on', !!d.tab);
+  $('envio').classList.toggle('on', !!d.env);
+  $('pie').classList.toggle('oculto', p !== 'entrar');
+  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.t === d.tab));
+  pintar(); $('cuerpo').scrollTop = 0;
+}
+function pintar() {
+  ({ mesas: pintarMesas, comanda: pintarComanda, enviada: pintarEnviada, mis: pintarMis, espera: pintarEspera, cerrado: pintarCerrado })[pantalla]?.();
+  pintarCab();
+}
+function turnoAbierto() { return SYNC ? !!SYNC.turno_abierto : true; }
+const CACHE = {};
+function pon(id, h) {                       // no repinta si no cambió nada (así no se cierran los "Ver lo que pidió…" cada 4 segundos)
+  if (CACHE[id] === h) return; const el = $(id), ab = [...el.querySelectorAll('details')].map(d => d.open);
+  el.innerHTML = h; CACHE[id] = h; el.querySelectorAll('details').forEach((d, i) => { if (ab[i]) d.open = true; });
+}
+function pintarSync() { if (!SES) return; if (pantalla === 'comanda') { pintarCab(); estadoEnviar(); } else pintar(); }
+function estadoEnviar() {
+  $('bEnviar').disabled = enviando || !carrito.length || !mesaSel || !turnoAbierto();
+  $('bEnviar').textContent = enviando ? 'Enviando…' : !turnoAbierto() ? 'Turno cerrado' : 'Enviar comanda';
+}
+function pintarCab() {
+  if (!SES) return;
+  $('cabTit').textContent = pantalla === 'comanda' ? (mesaSel ? 'Mesa ' + mesaSel : 'Comanda') : (PANT[pantalla].tit || '');
+  const ab = SYNC ? SYNC.turno_abierto : null;
+  $('pTurno').className = 'punto' + (ab === null ? ' av' : ab ? '' : ' av');
+  $('tTurno').textContent = ab === null ? 'Conectando' : ab ? 'Turno abierto' : 'Turno cerrado';
+  $('cabSub').textContent = SES.mesera.nombre;
+  const pend = misSalida().length, b = $('banda');
+  let txt = '', cl = 'mal';
+  if (ERR_SERV) txt = ERR_SERV;
+  else if (!ONLINE) txt = 'Sin conexión.' + (pend ? ' ' + pend + ' comanda' + (pend === 1 ? '' : 's') + ' por mandar: salen solas cuando regrese la señal.' : ' Tus comandas se guardan y salen solas cuando regrese la señal.');
+  else if (pend) { txt = pend + ' comanda' + (pend === 1 ? '' : 's') + ' por mandar…'; cl = 'av'; }
+  b.className = 'banda ' + cl + (txt ? '' : ' oculto'); b.textContent = txt;
+  const nc = carrito.reduce((s, r) => s + r.qty, 0), bd = $('bdCarro'); bd.textContent = nc; bd.classList.toggle('oculto', !nc);
+  const listas = SYNC ? SYNC.comandas.filter(c => c.estado === 'Lista').length : 0, bm = $('bdMis'); bm.textContent = listas; bm.classList.toggle('oculto', !listas);
+}
+function toast(t) {
+  const d = document.createElement('div'); d.textContent = t;
+  d.style.cssText = 'position:absolute;left:12px;right:12px;top:64px;z-index:90;background:#1f6e30;color:#fff;border-radius:12px;padding:12px 14px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.35)';
+  document.querySelector('.app').appendChild(d); setTimeout(() => d.remove(), 6000);
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) { }
+}
+
+/* ---------- Entrar / alta ---------- */
+let aUsrTocado = false;
+const slug = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 20);
+function pestana(alta) {
+  $('tEntrar').classList.toggle('on', !alta); $('tAlta').classList.toggle('on', alta);
+  $('fEntrar').classList.toggle('oculto', alta); $('fAlta').classList.toggle('oculto', !alta);
+}
+function errForm(id, t) { const e = $(id); e.textContent = t || ''; e.classList.toggle('oculto', !t); }
+const textoRed = e => e.red ? 'No hay conexión. Revisa tu señal e intenta otra vez.' : (e.message || 'Error');
+async function entrar() {
+  const usuario = $('usr').value.trim(), clave = $('pas').value;
+  if (!usuario || !clave) { errForm('errLogin', 'Escribe tu usuario y tu contraseña.'); return; }
+  errForm('errLogin', ''); $('bEntrar').disabled = true; $('bEntrar').textContent = 'Entrando…';
+  try { const r = await rpc('mt_entrar', { usuario, clave }); if (!r.ok) errForm('errLogin', r.msg); else iniciarSesion(r); }
+  catch (e) { errForm('errLogin', textoRed(e)); }
+  finally { $('bEntrar').disabled = false; $('bEntrar').textContent = 'Entrar'; }
+}
+async function alta() {
+  const nombre = $('aNom').value.trim(), usuario = $('aUsr').value.trim(), clave = $('aPas').value, codigo = $('aCod').value.trim();
+  if (!nombre || !usuario || !clave || !codigo) { errForm('errAlta', 'Llena todos los datos.'); return; }
+  errForm('errAlta', ''); $('bAlta').disabled = true; $('bAlta').textContent = 'Creando tu usuario…';
+  try { const r = await rpc('mt_alta', { nombre, usuario, clave, codigo }); if (!r.ok) errForm('errAlta', r.msg); else iniciarSesion(r); }
+  catch (e) { errForm('errAlta', textoRed(e)); }
+  finally { $('bAlta').disabled = false; $('bAlta').textContent = 'Darme de alta y entrar'; }
+}
+function iniciarSesion(r) {
+  SES = { token: r.token, mesera: r.mesera }; guardar(LS.ses, SES);
+  ['usr', 'pas', 'aNom', 'aUsr', 'aPas', 'aCod'].forEach(i => { $(i).value = ''; });
+  turnoPrev = null; SYNC = null; ERR_SERV = ''; ONLINE = true; cargarBorrador(); ir('cargando'); sincronizar();
+}
+function cerrarSesion(msg) {
+  clearTimeout(timerSync); SES = null; SYNC = null; turnoPrev = null; guardar(LS.ses, null); ONLINE = true; ERR_SERV = '';
+  $('banda').classList.add('oculto'); ir('entrar'); pestana(false);
+  if (msg) errForm('errLogin', msg);
+}
+async function salir() {
+  const pend = misSalida().length, hay = carrito.length;
+  if ((pend || hay) && !confirm((pend ? 'Tienes ' + pend + ' comanda(s) sin mandar. ' : '') + (hay ? 'Tienes una comanda sin enviar. ' : '') + 'Se quedan guardadas en este celular, pero solo se mandan si entras otra vez con tu usuario. ¿Salir?')) return;
+  const t = SES && SES.token; cerrarSesion(); if (t) { try { await rpc('mt_salir', { t }, 5000); } catch (e) { } }
+}
+
+/* =====================================================================
+   Sincronización (cada 4 segundos; la dueña ve "conectada" mientras esto corre)
+   ===================================================================== */
+async function vaciarSalida() {
+  for (const it of misSalida().filter(x => x.estado === 'cola')) {
+    try {
+      const r = await rpc('mt_enviar', { t: SES.token, id: it.id, mesa: it.mesa, items: it.items, total: it.total, nota: it.nota });
+      if (r.ok) { SALIDA = SALIDA.filter(x => x.id !== it.id); guardarSalida(); }
+      else if (r.error === 'sesion' || r.error === 'inactiva') return r;
+      else { it.estado = 'error'; it.error = r.msg; guardarSalida(); }
+    } catch (e) { if (e.red) throw e; it.estado = 'error'; it.error = e.message; guardarSalida(); }
+  }
+  return null;
+}
+async function sincronizar() {
+  if (!SES || enSync) return; enSync = true;
+  try {
+    const x = await vaciarSalida();
+    const r = x || await rpc('mt_sync_mesera', { t: SES.token });
+    ONLINE = true; ERR_SERV = '';
+    if (!r.ok) {
+      if (r.error === 'sesion' || r.error === 'inactiva') { cerrarSesion(r.msg); return; }
+      ERR_SERV = r.msg || 'Error del servidor';
+    } else { const antes = SYNC; SYNC = r; OFFSET_SRV = Date.parse(r.ahora) - Date.now(); avisarCambios(antes, r); aplicarTurno(); }
+  } catch (e) {
+    if (e.red) ONLINE = false; else { ONLINE = true; ERR_SERV = e.message; }
+    if (pantalla === 'cargando') ir('mesas');            // sin señal al abrir: se puede seguir armando comandas
+  } finally { enSync = false; if (SES) { pintarSync(); programar(); } }
+}
+function programar() { clearTimeout(timerSync); if (SES) timerSync = setTimeout(sincronizar, document.hidden ? 20000 : 4000); }
+function avisarCambios(antes, ahora) {
+  if (!antes) return;
+  for (const c of ahora.comandas) { const a = antes.comandas.find(x => x.id === c.id); if (a && a.estado !== 'Lista' && c.estado === 'Lista') toast('Mesa ' + c.mesa + ': comanda lista para servir'); }
+}
+function aplicarTurno() {
+  const ab = !!SYNC.turno_abierto;
+  if (turnoPrev === null) {
+    if (!ab) { if (['cargando', 'entrar'].includes(pantalla)) ir('espera'); }
+    else if (['cargando', 'entrar', 'espera', 'cerrado'].includes(pantalla)) ir('mesas');
+  } else if (turnoPrev && !ab) { if (pantalla !== 'mis') ir('cerrado'); }
+  else if (!turnoPrev && ab) { if (['espera', 'cerrado'].includes(pantalla)) ir('mesas'); }
+  turnoPrev = ab;
+}
+function pintarEspera() { $('esperaTit').textContent = 'Hola, ' + SES.mesera.nombre; $('esperaEst').textContent = ONLINE ? 'Revisando cada 4 segundos · última revisión ' + new Date().toTimeString().slice(0, 8) : 'Sin conexión: reintentando…'; }
+function pintarCerrado() { $('cerradoTxt').textContent = 'La dueña cerró el turno' + (SYNC && SYNC.ahora ? ' a las ' + new Date(SYNC.ahora).toTimeString().slice(0, 5) : '') + '.'; }
+
+/* =====================================================================
+   Mesas
+   ===================================================================== */
+const abiertas = () => (SYNC ? SYNC.comandas : []).filter(c => !['Cancelada', 'Cobrada'].includes(c.estado));
+const ESTADO_TXT = { Nueva: 'Enviada', Recibida: 'En preparación', Lista: 'Lista para servir', Cobrada: 'Cobrada', Cancelada: 'Cancelada' };
+function pintarMesas() {
+  const me = SES.mesera.id, mias = new Map();
+  for (const c of abiertas()) { const m = mias.get(c.mesa) || { n: 0, total: 0, personas: 0, lista: true }; m.n++; m.total += Number(c.total); m.personas = Math.max(m.personas, c.personas || 0); if (c.estado !== 'Lista') m.lista = false; mias.set(c.mesa, m); }
+  const otras = new Map(); for (const x of (SYNC ? SYNC.mesas : [])) if (x.mesera_id !== me && !mias.has(x.mesa)) otras.set(x.mesa, x.mesera);
+  pon('mesas', CFG.mesas.map(n => {
+    const m = mias.get(n), o = otras.get(n);
+    const cl = 'mesa' + (m ? ' mia' : o ? ' otra' : '') + (n === mesaSel ? ' sel' : '');
+    const s = m ? '<b>' + esc(SES.mesera.nombre) + ' · ' + pesos(m.total) + '</b><br>' + (m.personas ? m.personas + ' persona' + (m.personas === 1 ? '' : 's') + ' · ' : '') + (m.lista ? 'Lista para servir' : m.n + ' comanda' + (m.n === 1 ? '' : 's')) : o ? esc(o) + '<br>Ocupada' : 'Libre';
+    return '<button class="' + cl + '" data-mesa="' + esc(n) + '"' + (o ? ' data-otra="' + esc(o) + '"' : '') + '><span class="n">' + esc(n) + '</span><span class="s">' + s + '</span></button>';
+  }).join(''));
+  $('avisoBorrador').innerHTML = carrito.length ? '<div class="aviso info">Tienes una comanda sin enviar' + (mesaSel ? ' en la mesa ' + esc(mesaSel) : '') + '. <button class="b mini" data-t="comanda">Continuar</button></div>' : '';
+}
+
+/* =====================================================================
+   Comanda
+   ===================================================================== */
+function pintarComanda() {
+  if (!mesaSel) { ir('mesas'); return; }
+  const cats = CFG.categorias.filter(k => CFG.productos.some(p => p.cat === k && p.activo));
+  if (!cat || !cats.includes(cat)) cat = cats[0] || null;
+  $('tabs').innerHTML = cats.map(k => '<button class="b mini' + (k === cat ? ' prim' : '') + '" data-cat="' + esc(k) + '">' + esc(k) + '</button>').join('');
+  const cuenta = {}; for (const r of carrito) cuenta[r.pid] = (cuenta[r.pid] || 0) + r.qty;
+  $('platos').innerHTML = CFG.productos.filter(p => p.cat === cat && p.activo).map(p => '<button class="plato" data-p="' + esc(p.id) + '">' + (cuenta[p.id] ? '<span class="bd">×' + cuenta[p.id] + '</span>' : '') + '<b>' + esc(p.nombre) + '</b><span class="pr">' + (p.precio ? (p.desde ? 'desde ' : '') + pesos(p.precio) : 'sin costo') + '</span>' + (p.desc ? '<small>' + esc(p.desc) + '</small>' : '') + '</button>').join('');
+  $('tituloCarrito').textContent = 'Comanda · Mesa ' + mesaSel;
+  pintarPersonas(); pintarCarrito();
+}
+function pintarPersonas() {
+  const cuenta = k => carrito.filter(r => (r.persona || 0) === k).reduce((s, r) => s + r.qty, 0);
+  const ult = nPers > 0 && cuenta(nPers) === 0;
+  $('pers').innerHTML = '<button class="' + (persSel === 0 ? 'on' : '') + '" data-pers="0">Toda la mesa<small>' + cuenta(0) + ' prod.</small></button>'
+    + Array.from({ length: nPers }, (_, k) => '<button class="' + (persSel === k + 1 ? 'on' : '') + '" data-pers="' + (k + 1) + '">Persona ' + (k + 1) + '<small>' + cuenta(k + 1) + ' prod.</small></button>').join('')
+    + '<button class="mas" data-pers-mas="1">+ Persona</button>' + (ult ? '<button class="mas" data-pers-menos="1">− Persona</button>' : '');
+}
+function pintarCarrito() {
+  let tot = 0, n = 0;
+  const bloque = (per, xs) => {
+    let sub = 0;
+    const filas = xs.map(i => {
+      const r = carrito[i], p = producto(r.pid), pr = p ? precioRenglon(p, r.elecciones, r.extras) : { ok: false, unit: 0, mods: [] };
+      const unit = pr.ok ? pr.unit : 0; sub += unit * r.qty; tot += unit * r.qty; n += r.qty;
+      return '<div class="rr" data-r="' + i + '"><div class="tx"><b>' + r.qty + ' × ' + esc(p ? p.nombre : r.pid) + '</b><small>' + esc((pr.mods || []).join(' · ')) + (r.nota ? ' · Nota: ' + esc(r.nota) : '') + '</small>'
+        + (nPers > 0 ? '<select data-rpers="1" style="min-height:34px;padding:1px 6px;margin-top:4px;width:auto"><option value="0"' + (!(r.persona > 0) ? ' selected' : '') + '>Toda la mesa</option>' + Array.from({ length: nPers }, (_, k) => '<option value="' + (k + 1) + '"' + (r.persona === k + 1 ? ' selected' : '') + '>Persona ' + (k + 1) + '</option>').join('') + '</select>' : '')
+        + '</div><span class="pr">' + pesos(unit * r.qty) + '</span><div class="mm">' + (p && tieneArmado(p) ? '<button data-a="editar" title="Cambiar">✎</button>' : '') + '<button data-a="menos">−</button><button data-a="mas">+</button></div></div>';
+    }).join('');
+    return '<div class="pblock"><div class="ph">' + (nPers > 0 || per > 0 ? nomPers(per) : 'Pedido') + '<span>' + pesos(sub) + '</span></div><div class="pb">' + filas + '</div></div>';
+  };
+  const grupos = porPersona(carrito.map((r, i) => ({ persona: r.persona || 0, i })));
+  $('carrito').innerHTML = carrito.length ? grupos.map(([per, xs]) => bloque(per, xs.map(x => x.i))).join('') : '<p class="suave">Toca un platillo para agregarlo.</p>';
+  $('totEnvio').textContent = pesos(tot);
+  $('subEnvio').textContent = 'Mesa ' + mesaSel + (nPers ? ' · ' + nPers + ' persona' + (nPers === 1 ? '' : 's') : '') + ' · ' + n + ' producto' + (n === 1 ? '' : 's');
+  estadoEnviar(); guardarBorrador(); pintarCab();
+}
+function abrirArmado(p, i) {
+  const r = i == null ? null : carrito[i];
+  armando = { pid: p.id, i, persona: r ? (r.persona || 0) : persSel, qty: r ? r.qty : 1, elec: r ? clone(r.elecciones) : eleccionesPred(p), extras: r ? r.extras.slice() : [], nota: r ? r.nota : '' };
+  pintarArmado(); $('velo').classList.remove('oculto');
+}
+function pintarArmado() {
+  const a = armando, p = producto(a.pid), pr = precioRenglon(p, a.elec, a.extras), unit = pr.ok ? pr.unit : 0;
+  let h = '<div class="fila"><div class="crece"><div style="font:800 24px var(--titulo);text-transform:uppercase">' + esc(p.nombre) + '</div>' + (p.desc ? '<div class="suave chico">' + esc(p.desc) + '</div>' : '') + '</div><div style="font:800 24px var(--titulo);color:var(--aviso)">' + pesos(unit) + '</div></div>'
+    + (nPers > 0 || a.persona > 0 ? '<div class="aviso info chico" style="margin:8px 0 0">Para: <b>' + esc(nomPers(a.persona)) + '</b></div>' : '');
+  for (const o of lista(p.opciones)) {
+    h += '<div class="grupo"><b>' + esc(o.nombre) + (o.tipo === 'varias' ? ' (puedes marcar varias)' : '') + '</b><div class="chips">' + lista(o.valores).map(v => {
+      const on = o.tipo === 'una' ? a.elec[o.clave] === v.v : lista(a.elec[o.clave]).includes(v.v);
+      return '<button class="' + (on ? 'on' : '') + '" data-op="' + esc(o.clave) + '" data-v="' + esc(v.v) + '">' + esc(v.nombre) + (Number(v.extra) ? ' <small>+' + pesos(v.extra) + '</small>' : '') + '</button>';
+    }).join('') + '</div></div>';
+  }
+  if (p.admiteExtras && CFG.extras.length) h += '<div class="grupo"><b>Extras con costo</b><div class="chips">' + CFG.extras.map(x => '<button class="' + (a.extras.includes(x.id) ? 'on' : '') + '" data-ex="' + esc(x.id) + '">' + esc(x.nombre) + ' <small>+' + pesos(x.precio) + '</small></button>').join('') + '</div></div>';
+  h += '<label class="et" for="notaArm">Nota para este renglón</label><input type="text" id="notaArm" maxlength="80" value="' + esc(a.nota) + '" placeholder="Por ejemplo: sin cebolla">';
+  h += '<div class="pie-hoja"><div class="mm"><button data-armar="menos">−</button><span>' + a.qty + '</span><button data-armar="mas">+</button></div><button class="b" data-armar="cerrar">Cancelar</button><button class="b prim grande" data-armar="ok">' + (a.i == null ? 'Agregar' : 'Guardar') + (nPers > 0 || a.persona > 0 ? ' a ' + esc(nomPers(a.persona).toLowerCase().replace(/^./, c => c.toUpperCase())) : '') + ' · ' + pesos(unit * a.qty) + '</button></div>';
+  $('hoja').innerHTML = h;
+}
+function cerrarArmado() { armando = null; $('velo').classList.add('oculto'); }
+function agregarRen(r, i) {
+  if (i != null) carrito[i] = r;
+  else { const k = claveRen(r), y = carrito.find(x => claveRen(x) === k); if (y) y.qty = Math.min(50, y.qty + r.qty); else carrito.push(r); }
+  pintarComanda();
+}
+function errorEnviar(t) { $('errEnviar').innerHTML = t ? '<div class="aviso mal">' + esc(t) + '</div>' : ''; }
+
+function armarEnvio() {
+  const items = []; let total = 0;
+  for (const r of carrito) {
+    const p = producto(r.pid); if (!p || !p.activo) return { ok: false, error: 'Hay un platillo que ya no está en la carta. Quítalo de la comanda.' };
+    const pr = precioRenglon(p, r.elecciones, r.extras); if (!pr.ok) return { ok: false, error: pr.error };
+    items.push({ pid: p.id, nombre: p.nombre, persona: r.persona || 0, qty: r.qty, elecciones: pr.elecciones, extras: pr.extras, nota: r.nota || '', precio: pr.unit, mods: pr.mods });
+    total += pr.unit * r.qty;
+  }
+  return { ok: true, items, total: r2(total) };
+}
+function restaurar(c) { carrito = c.carrito; nPers = c.nPers; persSel = c.persSel; $('notaGen').value = c.nota; guardarBorrador(); }
+async function enviarComanda() {
+  if (enviando || !mesaSel || !carrito.length) return;
+  const arm = armarEnvio(); if (!arm.ok) { errorEnviar(arm.error); return; }
+  errorEnviar(''); enviando = true; pintarCarrito();
+  const it = { id: uuid4(), mid: SES.mesera.id, mesa: mesaSel, items: arm.items, total: arm.total, nota: $('notaGen').value.trim(), creada: new Date().toISOString(), estado: 'cola' };
+  SALIDA.push(it); guardarSalida();                         // primero se guarda aquí: si se va la señal o se cierra la página, no se pierde ni se duplica
+  const copia = { carrito, nPers, persSel, nota: $('notaGen').value }; guardar(LS.bor, null);
+  ultimoInfo = { id: it.id, mesa: it.mesa, total: it.total, personas: nPers };
+  const quitar = () => { SALIDA = SALIDA.filter(x => x.id !== it.id); guardarSalida(); };
+  try {
+    const r = await rpc('mt_enviar', { t: SES.token, id: it.id, mesa: it.mesa, items: it.items, total: it.total, nota: it.nota });
+    if (r.ok) { quitar(); ultimoInfo.folio = r.folio; limpiarCarrito(); ir('enviada'); sincronizar(); }
+    else { quitar(); restaurar(copia); if (r.error === 'sesion' || r.error === 'inactiva') cerrarSesion(r.msg); else { errorEnviar(r.msg); if (r.error === 'turno_cerrado') sincronizar(); } }
+  } catch (e) {
+    if (e.red) { limpiarCarrito(); ir('enviada'); }         // quedó guardada en la cola: sale sola
+    else { quitar(); restaurar(copia); errorEnviar(e.message); }
+  } finally { enviando = false; if (pantalla === 'comanda') pintarCarrito(); }
+}
+
+/* =====================================================================
+   Comanda enviada y Mis comandas
+   ===================================================================== */
+const hh = s => s ? new Date(s).toTimeString().slice(0, 5) : '';
+function etiquetaEstado(c) {
+  if (c.estado === 'Cobrada') return '<span class="etq e-Cobrada">Cobrada · ' + esc(String((c.cobro || {}).metodo || '').toLowerCase()) + '</span>';
+  if (c.estado === 'Cancelada') return '<span class="etq e-Cancelada">Cancelada</span>';
+  if (c.estado === 'Lista') return '<span class="etq e-Lista">Lista para servir</span>';
+  if (c.estado === 'Recibida') return '<span class="etq e-Prep">En preparación</span>';
+  const edad = ahoraSrv() - Date.parse(c.creada);
+  return edad > 90000 ? '<span class="etq e-Mal">Sin imprimir · avisa a la dueña</span>' : '<span class="etq e-Pend">Esperando impresión</span>';
+}
+function pintarEnviada() {
+  const u = ultimoInfo; if (!u) { ir('mesas'); return; }
+  const c = SYNC && SYNC.comandas.find(x => x.id === u.id), en = SALIDA.find(x => x.id === u.id);
+  let h = '';
+  if (!c && en) {
+    h += '<div class="centro" style="padding-bottom:6px"><div class="gran-ok cola">⏳</div><h2>Guardada, sin señal</h2><div class="suave">Mesa ' + esc(u.mesa) + ' · ' + pesos(u.total) + '</div></div>'
+      + (en.estado === 'error' ? '<div class="aviso mal">No se pudo mandar: ' + esc(en.error) + '</div><div class="fila"><button class="b prim crece" data-reintentar="' + esc(en.id) + '">Reintentar</button><button class="b mal crece" data-descartar="' + esc(en.id) + '">Descartar</button></div>'
+        : '<div class="aviso info">Se manda sola cuando regrese la conexión. <b>No la mandes otra vez.</b></div>');
+  } else {
+    const impresa = c && c.impresa_en, lista_ = c && c.lista_en, cancel = c && c.estado === 'Cancelada', edad = c ? ahoraSrv() - Date.parse(c.creada) : 0;
+    h += '<div class="centro" style="padding-bottom:6px"><div class="gran-ok">✓</div><h2>Comanda enviada</h2><div style="font:800 22px var(--titulo)">#' + esc(u.folio || (c && c.folio) || '') + '</div><div class="suave">Mesa ' + esc(u.mesa) + (u.personas ? ' · ' + u.personas + ' personas' : '') + ' · ' + pesos(u.total) + '</div></div>'
+      + (cancel ? '<div class="aviso mal">La dueña canceló esta comanda.</div>' : '')
+      + '<div class="panel"><ul class="pasos">'
+      + '<li class="hecho"><span class="bola">✓</span><div><b>Enviada</b><small>' + esc(hh(c ? c.creada : new Date().toISOString())) + '</small></div></li>'
+      + '<li class="' + (impresa ? 'hecho' : 'ahora') + '"><span class="bola">' + (impresa ? '✓' : '●') + '</span><div><b>' + (impresa ? 'Impresa en cocina' : 'Esperando que salga en la impresora') + '</b><small>' + (impresa ? esc(hh(c.impresa_en)) : edad > 90000 ? 'Tarda más de lo normal. Avísale a la dueña: no la mandes otra vez.' : 'No tienes que hacer nada.') + '</small></div></li>'
+      + '<li class="' + (lista_ ? 'hecho' : impresa ? 'ahora' : 'nada') + '"><span class="bola">' + (lista_ ? '✓' : impresa ? '●' : '3') + '</span><div><b>' + (lista_ ? 'Lista para servir' : 'En preparación') + '</b><small>' + (lista_ ? esc(hh(c.lista_en)) : 'Te avisamos aquí cuando esté lista.') + '</small></div></li>'
+      + '</ul></div>';
+  }
+  h += '<div class="fila" style="margin-top:10px"><button class="b prim crece" data-t="mis">Ver mis comandas</button><button class="b crece" data-agregar="' + esc(u.mesa) + '">Agregar a la mesa ' + esc(u.mesa) + '</button></div>';
+  pon('p-enviada', h);
+}
+function detalleItems(items) {
+  return (hayPersonas(items) ? porPersona(items) : [[-1, items]]).map(([per, its]) => (per >= 0 ? '<div class="det-p">' + nomPers(per) + '</div>' : '') + its.map(it => '<div class="det-lin"><span>' + it.qty + '×</span><span class="crece">' + esc(it.nombre) + (lista(it.mods).length ? ' · ' + esc(it.mods.join(' · ')) : '') + (it.nota ? ' · ' + esc(it.nota) : '') + '</span><span>' + pesos(it.precio * it.qty) + '</span></div>').join('')).join('');
+}
+function pintarMis() {
+  const cs = SYNC ? SYNC.comandas : [], ab = cs.filter(c => !['Cancelada', 'Cobrada'].includes(c.estado)), cer = cs.filter(c => ['Cancelada', 'Cobrada'].includes(c.estado));
+  const porMesa = new Map(); for (const c of ab.slice().reverse()) { if (!porMesa.has(c.mesa)) porMesa.set(c.mesa, []); porMesa.get(c.mesa).push(c); }
+  let h = !turnoAbierto() ? '<div class="aviso info">El turno está cerrado: no puedes mandar comandas nuevas.</div>' : '';
+  for (const it of misSalida()) {
+    h += '<div class="cmd mala"><div class="t"><b>Mesa ' + esc(it.mesa) + '</b><span>' + pesos(it.total) + '</span></div><div class="e"><span class="etq ' + (it.estado === 'error' ? 'e-Mal' : 'e-Pend') + '">' + (it.estado === 'error' ? 'No se pudo mandar' : 'Sin mandar · se enviará sola') + '</span></div>'
+      + (it.estado === 'error' ? '<div class="aviso mal">' + esc(it.error) + '</div>' : '') + '<details><summary>Ver lo que pediste</summary>' + detalleItems(it.items) + '</details>'
+      + (it.estado === 'error' ? '<div class="fila"><button class="b prim crece" data-reintentar="' + esc(it.id) + '">Reintentar</button><button class="b mal crece" data-descartar="' + esc(it.id) + '">Descartar</button></div>' : '') + '</div>';
+  }
+  for (const [mesa, cm] of porMesa) {
+    const total = cm.reduce((s, c) => s + Number(c.total), 0), todasListas = cm.every(c => c.estado === 'Lista'), pedida = cm.find(c => c.cuenta_pedida_en);
+    h += '<div class="cmd' + (todasListas ? ' lista' : '') + '"><div class="t"><b>Mesa ' + esc(mesa) + '</b><span>' + pesos(total) + '</span></div>'
+      + cm.map((c, i) => '<div class="' + (i ? 'sub-cmd' : '') + '"><div class="chico suave">#' + esc(c.folio.slice(-4)) + ' · enviada ' + esc(hh(c.creada)) + (c.personas ? ' · ' + c.personas + ' personas' : '') + '</div><div class="e">' + etiquetaEstado(c) + (c.impresa_en ? '<span class="etq e-Imp">🖨 Impresa ' + esc(hh(c.impresa_en)) + '</span>' : '') + '</div><details><summary>Ver lo que pidió cada persona</summary>' + detalleItems(c.items) + '</details></div>').join('')
+      + '<div class="fila" style="margin-top:6px">' + (pedida ? '<button class="b crece" disabled>Cuenta pedida · ' + esc(hh(pedida.cuenta_pedida_en)) + '</button>' : '<button class="b prim crece" data-cuenta="' + esc(mesa) + '">Pedir la cuenta</button>') + (turnoAbierto() ? '<button class="b crece" data-agregar="' + esc(mesa) + '">Agregar</button>' : '') + '</div><div data-msg-mesa="' + esc(mesa) + '"></div></div>';
+  }
+  if (!ab.length && !misSalida().length) h += '<div class="panel"><p class="suave" style="margin:0">No tienes comandas abiertas.</p></div>';
+  if (cer.length) h += '<details class="panel"><summary>Cobradas y canceladas de hoy (' + cer.length + ')</summary>' + cer.map(c => '<div class="cmd ' + (c.estado === 'Cobrada' ? 'cobrada' : 'cancelada') + '" style="margin-top:8px"><div class="t"><b>Mesa ' + esc(c.mesa) + '</b><span>' + pesos(c.total) + '</span></div><div class="chico suave">#' + esc(c.folio.slice(-4)) + ' · ' + esc(hh(c.creada)) + '</div><div class="e">' + etiquetaEstado(c) + '</div></div>').join('') + '</details>';
+  h += '<p class="suave chico">Aquí solo aparecen tus comandas de las últimas horas.</p>';
+  pon('p-mis', h);
+}
+async function pedirCuenta(mesa) {
+  const box = document.querySelector('[data-msg-mesa="' + mesa + '"]');
+  try { const r = await rpc('mt_cuenta_pedida', { t: SES.token, mesa }); if (!r.ok) { if (r.error === 'sesion') { cerrarSesion(r.msg); return; } if (box) box.innerHTML = '<div class="aviso mal">' + esc(r.msg) + '</div>'; return; } await sincronizar(); if (pantalla === 'mis') pintarMis(); }
+  catch (e) { if (box) box.innerHTML = '<div class="aviso mal">' + esc(textoRed(e)) + '</div>'; }
+}
+
+/* =====================================================================
+   Eventos
+   ===================================================================== */
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); const d = b ? b.dataset : {};
+  if (ev.target.id === 'velo') { cerrarArmado(); return; }
+  if (armando && ev.target.closest('#hoja')) {
+    if (!b) return;
+    const a = armando, p = producto(a.pid); a.nota = $('notaArm') ? $('notaArm').value : a.nota;
+    if (d.op) { const o = lista(p.opciones).find(x => x.clave === d.op); if (o.tipo === 'una') a.elec[o.clave] = d.v; else { const l = lista(a.elec[o.clave]); a.elec[o.clave] = l.includes(d.v) ? l.filter(x => x !== d.v) : l.concat([d.v]); } }
+    else if (d.ex) a.extras = a.extras.includes(d.ex) ? a.extras.filter(x => x !== d.ex) : a.extras.concat([d.ex]);
+    else if (d.armar === 'mas') { if (a.qty < 50) a.qty++; }
+    else if (d.armar === 'menos') { if (a.qty > 1) a.qty--; }
+    else if (d.armar === 'cerrar') { cerrarArmado(); return; }
+    else if (d.armar === 'ok') { const i = a.i; cerrarArmado(); agregarRen({ pid: a.pid, persona: a.persona, qty: a.qty, elecciones: a.elec, extras: a.extras, nota: (a.nota || '').trim() }, i); return; }
+    pintarArmado(); return;
+  }
+  if (!b) return;
+  if (b.id === 'tEntrar') { pestana(false); return; }
+  if (b.id === 'tAlta') { pestana(true); return; }
+  if (d.ver) { const i = $(d.ver), v = i.type === 'password'; i.type = v ? 'text' : 'password'; b.textContent = v ? 'Ocultar' : 'Ver'; return; }
+  if (b.id === 'bEntrar') { entrar(); return; }
+  if (b.id === 'bAlta') { alta(); return; }
+  if (b.id === 'bSalir' || b.id === 'bCerradoSalir') { salir(); return; }
+  if (b.id === 'bEsperaMis' || b.id === 'bCerradoMis') { ir('mis'); return; }
+  if (b.id === 'bCambiarMesa') { ir('mesas'); return; }
+  if (b.id === 'bEnviar') { enviarComanda(); return; }
+  if (d.t) { if (d.t === 'comanda' && !mesaSel) { ir('mesas'); return; } if (d.t === 'comanda' && !turnoAbierto() && !carrito.length) { ir('mesas'); return; } ir(d.t); return; }
+  if (d.mesa !== undefined) {
+    if (!turnoAbierto()) { toast('El turno está cerrado'); return; }
+    if (d.otra && !confirm('La mesa ' + d.mesa + ' es de ' + d.otra + '. ¿Agregar tu comanda a esa misma cuenta?')) return;
+    mesaSel = d.mesa; guardarBorrador(); ir('comanda'); return;
+  }
+  if (d.agregar !== undefined) { if (!turnoAbierto()) { toast('El turno está cerrado'); return; } mesaSel = d.agregar; guardarBorrador(); ir('comanda'); return; }
+  if (d.cat) { cat = d.cat; pintarComanda(); return; }
+  if (d.p) { const p = producto(d.p); if (tieneArmado(p)) abrirArmado(p, null); else agregarRen({ pid: p.id, persona: persSel, qty: 1, elecciones: {}, extras: [], nota: '' }, null); return; }
+  if (d.pers !== undefined) { persSel = +d.pers; pintarPersonas(); return; }
+  if (d.persMas) { if (nPers < 20) { nPers++; persSel = nPers; } pintarPersonas(); pintarCarrito(); return; }
+  if (d.persMenos) { if (nPers > 0 && !carrito.some(r => r.persona === nPers)) { nPers--; if (persSel > nPers) persSel = nPers; } pintarPersonas(); pintarCarrito(); return; }
+  const ren = b.closest('[data-r]');
+  if (ren && d.a) { const i = +ren.dataset.r, r = carrito[i]; if (d.a === 'editar') { abrirArmado(producto(r.pid), i); return; } if (d.a === 'mas' && r.qty < 50) r.qty++; else if (d.a === 'menos') { r.qty--; if (r.qty < 1) carrito.splice(i, 1); } pintarComanda(); return; }
+  if (d.cuenta) { pedirCuenta(d.cuenta); return; }
+  if (d.reintentar) { const it = SALIDA.find(x => x.id === d.reintentar); if (it) { it.estado = 'cola'; it.error = ''; guardarSalida(); sincronizar(); pintar(); } return; }
+  if (d.descartar) { if (confirm('¿Descartar esta comanda? No se va a mandar.')) { SALIDA = SALIDA.filter(x => x.id !== d.descartar); guardarSalida(); if (pantalla === 'enviada') ir('mesas'); else pintar(); } return; }
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.dataset.rpers !== undefined) { const i = +t.closest('[data-r]').dataset.r; carrito[i].persona = +t.value; pintarComanda(); }
+  if (t.id === 'notaGen') guardarBorrador();
+});
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.id === 'aNom' && !aUsrTocado) $('aUsr').value = slug(t.value);
+  if (t.id === 'aUsr') { aUsrTocado = true; }
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { if (['usr', 'pas'].includes(ev.target.id)) entrar(); else if (['aNom', 'aUsr', 'aPas', 'aCod'].includes(ev.target.id)) alta(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
+window.addEventListener('online', () => sincronizar());
+
+/* ---------- Arranque ---------- */
+$('fechaEntrega').textContent = '@@FECHA@@';
+if (!CONFIG_OK) ir('config');
+else if (!SES) ir('entrar');
+else { cargarBorrador(); ir('cargando'); sincronizar(); setTimeout(() => { if (pantalla === 'cargando') ir('mesas'); }, 8000); }
+
+</script>
+</body>
+</html>
