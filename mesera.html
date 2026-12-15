@@ -175,6 +175,19 @@ details{margin:6px 0}details summary{cursor:pointer;font-weight:600;font-size:14
     </section>
 
     <!-- ===== ENTRAR / DARME DE ALTA ===== -->
+    <section class="pant" id="p-libre">
+      <div class="logo"><div class="m">M</div><div class="n">Taquería Los<br>Metates</div><div class="c">Tepic, Nayarit · Panel de la mesera</div></div>
+      <div class="tarjeta">
+        <h2 style="margin-top:0">¿Cómo te llamas?</h2>
+        <div class="suave chico">Escribe tu nombre y entra. No necesitas usuario ni contraseña.</div>
+        <label class="et" for="lNom">Tu nombre</label>
+        <input type="text" id="lNom" autocomplete="given-name" maxlength="30" placeholder="Por ejemplo: Ana">
+        <div class="aviso mal oculto" id="errLibre"></div>
+        <button class="b prim ancho" style="margin-top:14px;min-height:50px;font-size:18px" id="bLibre">Entrar</button>
+      </div>
+      <div class="pie-login">Solo puedes mandar comandas cuando la dueña abre el turno.</div>
+    </section>
+
     <section class="pant" id="p-entrar">
       <div class="logo"><div class="m">M</div><div class="n">Taquería Los<br>Metates</div><div class="c">Tepic, Nayarit · Panel de la mesera</div></div>
       <div class="tarjeta">
@@ -218,6 +231,7 @@ details{margin:6px 0}details summary{cursor:pointer;font-weight:600;font-size:14
 
     <!-- ===== MESAS ===== -->
     <section class="pant" id="p-mesas">
+      <div id="avisoHibrido"></div>
       <div id="avisoBorrador"></div>
       <div class="mesas" id="mesas"></div>
       <div class="leyenda"><span><i></i>Libre</span><span><i class="m"></i>Tuya, con comanda</span><span><i class="o"></i>De otra mesera</span></div>
@@ -357,12 +371,16 @@ function precioRenglon(p, elec, extrasIn) {
    Cada función de la base se llama por https://<proyecto>.supabase.co/rest/v1/rpc/<función>
    con la llave pública (la "anon" / "publishable", que es pública por diseño).
    ===================================================================== */
+const LOCAL_DISPONIBLE = false, LOCAL_CODIGO_INSTALACION = ""; function LOCAL_RPC() { throw new Error("sin modo local"); }
 const MT = window.METATES || {};
 const API = String(MT.url || '').trim().replace(/\/+$/, '');
 const LLAVE = String(MT.key || '').trim();
-const CONFIG_OK = (/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(API) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(API)) && LLAVE.length >= 20 && !/PEGA/i.test(LLAVE + API);
+const MODO_LOCAL = LOCAL_DISPONIBLE && MT.url === 'local';   // solo existe en la versión de prueba local; en la normal LOCAL_DISPONIBLE es false
+const CONFIG_OK = MODO_LOCAL || (/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(API) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(API)) && LLAVE.length >= 20 && !/PEGA/i.test(LLAVE + API);
+const LIBRE = MT.libre === true;   // acceso libre: sin usuarios ni contraseñas que escribir; la dueña entra con su link y la mesera solo escribe su nombre
 class ErrRed extends Error { constructor(m, http) { super(m); this.red = !http; this.http = http || 0; } }
 async function rpc(fn, p, ms) {
+  if (MODO_LOCAL) return LOCAL_RPC(fn, p);
   const h = { 'Content-Type': 'application/json', apikey: LLAVE };
   if (/^eyJ/.test(LLAVE)) h.Authorization = 'Bearer ' + LLAVE;      // llave anterior (JWT); la nueva "sb_publishable_…" solo va en apikey
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms || 12000);
@@ -407,7 +425,7 @@ function limpiarCarrito() { carrito = []; nPers = 0; persSel = 0; $('notaGen').v
    Pantallas
    ===================================================================== */
 const PANT = {
-  cargando: {}, config: {}, entrar: {},
+  cargando: {}, config: {}, entrar: {}, libre: {},
   espera: { tit: 'Esperando turno', cab: 1 },
   mesas: { tit: 'Mesas', cab: 1, tab: 'mesas' },
   comanda: { tit: 'Comanda', cab: 1, tab: 'comanda', env: 1 },
@@ -421,7 +439,7 @@ function ir(p) {
   $('cab').classList.toggle('oculto', !d.cab);
   $('tabbar').classList.toggle('on', !!d.tab);
   $('envio').classList.toggle('on', !!d.env);
-  $('pie').classList.toggle('oculto', p !== 'entrar');
+  $('pie').classList.toggle('oculto', p !== 'entrar' && p !== 'libre');
   document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.t === d.tab));
   pintar(); $('cuerpo').scrollTop = 0;
 }
@@ -490,13 +508,54 @@ async function alta() {
 }
 function iniciarSesion(r) {
   SES = { token: r.token, mesera: r.mesera }; guardar(LS.ses, SES);
-  ['usr', 'pas', 'aNom', 'aUsr', 'aPas', 'aCod'].forEach(i => { $(i).value = ''; });
+  ['usr', 'pas', 'aNom', 'aUsr', 'aPas', 'aCod', 'lNom'].forEach(i => { $(i).value = ''; });
   turnoPrev = null; SYNC = null; ERR_SERV = ''; ONLINE = true; cargarBorrador(); ir('cargando'); sincronizar();
 }
 function cerrarSesion(msg) {
   clearTimeout(timerSync); SES = null; SYNC = null; turnoPrev = null; guardar(LS.ses, null); ONLINE = true; ERR_SERV = '';
-  $('banda').classList.add('oculto'); ir('entrar'); pestana(false);
+  $('banda').classList.add('oculto');
+  if (LIBRE) { errForm('errLibre', ''); if (CRED) { ir('cargando'); reentrarLibre(msg); } else { ir('libre'); if (msg) errForm('errLibre', msg); } return; }
+  ir('entrar'); pestana(false);
   if (msg) errForm('errLogin', msg);
+}
+
+/* ---------- Acceso libre: el link de la dueña trae el código (#c=…); la mesera solo escribe su nombre ---------- */
+const LK = { link: 'mm.link.v1', cred: 'mm.cred.v1' };
+let LINK = leer(LK.link, null), CRED = leer(LK.cred, null), reentrando = false;
+if (LIBRE) {
+  const m = /[#&]c=([^&]+)/.exec(location.hash || '');
+  if (m) { try { LINK = { c: decodeURIComponent(m[1]) }; } catch (e) { LINK = { c: m[1] }; } guardar(LK.link, LINK); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* sin historial */ } }
+}
+const claveAzar = () => { const u = new Uint8Array(12); crypto.getRandomValues(u); return Array.from(u, x => x.toString(16).padStart(2, '0')).join(''); };
+const usuarioDe = nombre => { let u = slug(nombre); if (u.length < 3) u = (u || 'mesera') + '000'; return u.slice(0, 20); };
+function pintarLibre() { ir('libre'); errForm('errLibre', LINK && LINK.c ? '' : 'Abre esta página desde el link que te mandó la dueña (trae el código).'); }
+async function entrarLibre() {
+  const nombre = $('lNom').value.trim().replace(/\s+/g, ' ');
+  if (nombre.length < 2) { errForm('errLibre', 'Escribe tu nombre.'); return; }
+  if (!LINK || !LINK.c) { errForm('errLibre', 'Abre esta página desde el link que te mandó la dueña (trae el código).'); return; }
+  errForm('errLibre', ''); $('bLibre').disabled = true; $('bLibre').textContent = 'Entrando…';
+  try {
+    const usuario = usuarioDe(nombre);
+    if (CRED && CRED.usuario === usuario) {                       // mismo celular de antes: entra con lo que ya tiene guardado
+      const r0 = await rpc('mt_entrar', { usuario, clave: CRED.clave });
+      if (r0.ok) { iniciarSesion(r0); return; }
+      if (r0.error !== 'credenciales') { errForm('errLibre', r0.msg); return; }
+    }
+    const clave = claveAzar();
+    const r = await rpc('mt_alta', { nombre, usuario, clave, codigo: LINK.c });
+    if (r.ok) { CRED = { usuario, clave }; guardar(LK.cred, CRED); iniciarSesion(r); }
+    else if (r.error === 'usuario_existe') errForm('errLibre', 'Ya hay una mesera con ese nombre en otro celular. Agrega tu apellido o una inicial (por ejemplo: «' + nombre + ' M»).');
+    else if (r.error === 'codigo') errForm('errLibre', 'Este link ya no sirve (el código cambió). Pídele a la dueña que te mande el link nuevo.');
+    else errForm('errLibre', r.msg);
+  } catch (e) { errForm('errLibre', textoRed(e)); }
+  finally { $('bLibre').disabled = false; $('bLibre').textContent = 'Entrar'; }
+}
+async function reentrarLibre(msg) {                               // la sesión terminó: entra sola con las credenciales guardadas en este celular
+  if (reentrando) return; reentrando = true;
+  try { const r = await rpc('mt_entrar', { usuario: CRED.usuario, clave: CRED.clave }); if (r.ok) { iniciarSesion(r); return; } msg = r.msg || msg; }
+  catch (e) { msg = textoRed(e); }
+  finally { reentrando = false; }
+  pintarLibre(); if (msg) errForm('errLibre', msg);
 }
 async function salir() {
   const pend = misSalida().length, hay = carrito.length;
@@ -554,6 +613,7 @@ function pintarCerrado() { $('cerradoTxt').textContent = 'La dueña cerró el tu
    Mesas
    ===================================================================== */
 const abiertas = () => (SYNC ? SYNC.comandas : []).filter(c => !['Cancelada', 'Cobrada'].includes(c.estado));
+const cocinaOn = () => !!(SYNC && SYNC.cocina);   // ¿la dueña tiene impresoras de cocina prendidas?
 const ESTADO_TXT = { Nueva: 'Enviada', Recibida: 'En preparación', Lista: 'Lista para servir', Cobrada: 'Cobrada', Cancelada: 'Cancelada' };
 function pintarMesas() {
   const me = SES.mesera.id, mias = new Map();
@@ -565,6 +625,7 @@ function pintarMesas() {
     const s = m ? '<b>' + esc(SES.mesera.nombre) + ' · ' + pesos(m.total) + '</b><br>' + (m.personas ? m.personas + ' persona' + (m.personas === 1 ? '' : 's') + ' · ' : '') + (m.lista ? 'Lista para servir' : m.n + ' comanda' + (m.n === 1 ? '' : 's')) : o ? esc(o) + '<br>Ocupada' : 'Libre';
     return '<button class="' + cl + '" data-mesa="' + esc(n) + '"' + (o ? ' data-otra="' + esc(o) + '"' : '') + '><span class="n">' + esc(n) + '</span><span class="s">' + s + '</span></button>';
   }).join(''));
+  $('avisoHibrido').innerHTML = cocinaOn() ? '' : '<div class="aviso info"><b>Prueba con papel:</b> sigue llevando tu comanda en papel como siempre. Aquí la capturas para que la dueña tenga la cuenta lista.</div>';
   $('avisoBorrador').innerHTML = carrito.length ? '<div class="aviso info">Tienes una comanda sin enviar' + (mesaSel ? ' en la mesa ' + esc(mesaSel) : '') + '. <button class="b mini" data-t="comanda">Continuar</button></div>' : '';
 }
 
@@ -673,9 +734,9 @@ function etiquetaEstado(c) {
   if (c.estado === 'Cobrada') return '<span class="etq e-Cobrada">Cobrada · ' + esc(String((c.cobro || {}).metodo || '').toLowerCase()) + '</span>';
   if (c.estado === 'Cancelada') return '<span class="etq e-Cancelada">Cancelada</span>';
   if (c.estado === 'Lista') return '<span class="etq e-Lista">Lista para servir</span>';
-  if (c.estado === 'Recibida') return '<span class="etq e-Prep">En preparación</span>';
+  if (c.estado === 'Recibida') return cocinaOn() ? '<span class="etq e-Prep">En preparación</span>' : '<span class="etq e-Prep">Recibida por la dueña</span>';
   const edad = ahoraSrv() - Date.parse(c.creada);
-  return edad > 90000 ? '<span class="etq e-Mal">Sin imprimir · avisa a la dueña</span>' : '<span class="etq e-Pend">Esperando impresión</span>';
+  return edad > 90000 ? '<span class="etq e-Mal">' + (cocinaOn() ? 'Sin imprimir' : 'No le llega') + ' · avisa a la dueña</span>' : '<span class="etq e-Pend">' + (cocinaOn() ? 'Esperando impresión' : 'Esperando que le llegue a la dueña') + '</span>';
 }
 function pintarEnviada() {
   const u = ultimoInfo; if (!u) { ir('mesas'); return; }
@@ -691,8 +752,8 @@ function pintarEnviada() {
       + (cancel ? '<div class="aviso mal">La dueña canceló esta comanda.</div>' : '')
       + '<div class="panel"><ul class="pasos">'
       + '<li class="hecho"><span class="bola">✓</span><div><b>Enviada</b><small>' + esc(hh(c ? c.creada : new Date().toISOString())) + '</small></div></li>'
-      + '<li class="' + (impresa ? 'hecho' : 'ahora') + '"><span class="bola">' + (impresa ? '✓' : '●') + '</span><div><b>' + (impresa ? 'Impresa en cocina' : 'Esperando que salga en la impresora') + '</b><small>' + (impresa ? esc(hh(c.impresa_en)) : edad > 90000 ? 'Tarda más de lo normal. Avísale a la dueña: no la mandes otra vez.' : 'No tienes que hacer nada.') + '</small></div></li>'
-      + '<li class="' + (lista_ ? 'hecho' : impresa ? 'ahora' : 'nada') + '"><span class="bola">' + (lista_ ? '✓' : impresa ? '●' : '3') + '</span><div><b>' + (lista_ ? 'Lista para servir' : 'En preparación') + '</b><small>' + (lista_ ? esc(hh(c.lista_en)) : 'Te avisamos aquí cuando esté lista.') + '</small></div></li>'
+      + '<li class="' + (impresa ? 'hecho' : 'ahora') + '"><span class="bola">' + (impresa ? '✓' : '●') + '</span><div><b>' + (impresa ? (cocinaOn() ? 'Impresa en cocina' : 'Recibida por la dueña') : (cocinaOn() ? 'Esperando que salga en la impresora' : 'Esperando que le llegue a la dueña')) + '</b><small>' + (impresa ? esc(hh(c.impresa_en)) : edad > 90000 ? 'Tarda más de lo normal. Avísale a la dueña: no la mandes otra vez.' : 'No tienes que hacer nada.') + '</small></div></li>'
+      + (cocinaOn() || lista_ ? '<li class="' + (lista_ ? 'hecho' : impresa ? 'ahora' : 'nada') + '"><span class="bola">' + (lista_ ? '✓' : impresa ? '●' : '3') + '</span><div><b>' + (lista_ ? 'Lista para servir' : 'En preparación') + '</b><small>' + (lista_ ? esc(hh(c.lista_en)) : 'Te avisamos aquí cuando esté lista.') + '</small></div></li>' : '')
       + '</ul></div>';
   }
   h += '<div class="fila" style="margin-top:10px"><button class="b prim crece" data-t="mis">Ver mis comandas</button><button class="b crece" data-agregar="' + esc(u.mesa) + '">Agregar a la mesa ' + esc(u.mesa) + '</button></div>';
@@ -748,6 +809,7 @@ document.addEventListener('click', async ev => {
   if (b.id === 'tEntrar') { pestana(false); return; }
   if (b.id === 'tAlta') { pestana(true); return; }
   if (d.ver) { const i = $(d.ver), v = i.type === 'password'; i.type = v ? 'text' : 'password'; b.textContent = v ? 'Ocultar' : 'Ver'; return; }
+  if (b.id === 'bLibre') { entrarLibre(); return; }
   if (b.id === 'bEntrar') { entrar(); return; }
   if (b.id === 'bAlta') { alta(); return; }
   if (b.id === 'bSalir' || b.id === 'bCerradoSalir') { salir(); return; }
@@ -782,14 +844,15 @@ document.addEventListener('input', ev => {
   if (t.id === 'aNom' && !aUsrTocado) $('aUsr').value = slug(t.value);
   if (t.id === 'aUsr') { aUsrTocado = true; }
 });
-document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { if (['usr', 'pas'].includes(ev.target.id)) entrar(); else if (['aNom', 'aUsr', 'aPas', 'aCod'].includes(ev.target.id)) alta(); } });
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { if (ev.target.id === 'lNom') entrarLibre(); else if (['usr', 'pas'].includes(ev.target.id)) entrar(); else if (['aNom', 'aUsr', 'aPas', 'aCod'].includes(ev.target.id)) alta(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
 window.addEventListener('online', () => sincronizar());
 
 /* ---------- Arranque ---------- */
-$('fechaEntrega').textContent = '@@FECHA@@';
+$('fechaEntrega').textContent = '15 de diciembre de 2026';
+if (LIBRE) { $('bSalir').classList.add('oculto'); $('bCerradoSalir').classList.add('oculto'); }   // sin cuentas no hay "salir"
 if (!CONFIG_OK) ir('config');
-else if (!SES) ir('entrar');
+else if (!SES) { if (!LIBRE) ir('entrar'); else if (CRED) { ir('cargando'); reentrarLibre(''); } else pintarLibre(); }
 else { cargarBorrador(); ir('cargando'); sincronizar(); setTimeout(() => { if (pantalla === 'cargando') ir('mesas'); }, 8000); }
 
 </script>
