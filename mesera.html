@@ -121,6 +121,7 @@ label.et{display:block;font-size:13px;font-weight:700;color:var(--suave);margin:
 .velo{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:40;display:flex;align-items:flex-end}
 .hoja{background:var(--crema);width:100%;max-height:92%;overflow:auto;border-radius:16px 16px 0 0;padding:12px 12px 0}
 .hoja .grupo{margin-top:10px}.hoja .grupo>b{font-size:12px;color:var(--suave);text-transform:uppercase;letter-spacing:.3px}
+.carne{display:flex;align-items:center;gap:10px;margin-top:6px;padding:5px 8px 5px 12px;border:1px solid var(--borde);border-radius:10px;background:#fff;font-weight:700}.carne.on{border-color:var(--acento2);background:var(--acento);color:var(--base)}.carne span{flex:1}.carne i{font-style:normal;min-width:28px;text-align:center;font-size:20px}.carne button{width:44px;height:44px;font-size:24px;border-radius:10px;border:1px solid var(--borde);background:#fff;cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .chips button{min-height:40px;padding:3px 11px;font-weight:600;border-radius:10px;border:1px solid var(--borde);background:#fff;cursor:pointer}
 .chips button.on{background:var(--acento);border-color:var(--acento2);color:var(--base)}
@@ -697,6 +698,8 @@ function pintarCarrito() {
 function abrirArmado(p, i) {
   const r = i == null ? null : carrito[i];
   armando = { pid: p.id, i, persona: r ? (r.persona || 0) : persSel, qty: r ? r.qty : 1, elec: r ? clone(r.elecciones) : eleccionesPred(p), extras: r ? r.extras.slice() : [], nota: r ? r.nota : '' };
+  // platillo nuevo con carne: un contador por carne (1 asada, 1 chorizo y 1 mixto de una sola vez). Al cambiar un renglón se elige una.
+  if (!r && lista(p.opciones).some(o => o.clave === 'carne' && o.tipo === 'una')) armando.cant = {};
   pintarArmado(); $('velo').classList.remove('oculto');
 }
 function pintarArmado() {
@@ -705,6 +708,10 @@ function pintarArmado() {
     + (nPers > 0 || a.persona > 0 ? '<div class="aviso info chico" style="margin:8px 0 0">Para: <b>' + esc(nomPers(a.persona)) + '</b></div>' : '');
   for (const o of lista(p.opciones)) {
     if (opcionOculta(p, o, a.elec)) continue;   // p. ej. las salsas, cuando se eligió "Comer aquí"
+    if (a.cant && o.clave === 'carne') {
+      h += '<div class="grupo"><b>Carne: cuántos de cada una</b>' + lista(o.valores).map(v => '<div class="carne' + (a.cant[v.v] ? ' on' : '') + '"><span>' + esc(v.nombre) + '</span><button data-carne="' + esc(v.v) + '" data-d="-1" aria-label="Quitar ' + esc(v.nombre) + '">−</button><i>' + (a.cant[v.v] || 0) + '</i><button data-carne="' + esc(v.v) + '" data-d="1" aria-label="Agregar ' + esc(v.nombre) + '">+</button></div>').join('') + '</div>';
+      continue;
+    }
     h += '<div class="grupo"><b>' + esc(o.nombre) + (o.tipo === 'varias' ? ' (puedes marcar varias)' : '') + '</b><div class="chips">' + lista(o.valores).map(v => {
       const on = o.tipo === 'una' ? a.elec[o.clave] === v.v : lista(a.elec[o.clave]).includes(v.v);
       return '<button class="' + (on ? 'on' : '') + '" data-op="' + esc(o.clave) + '" data-v="' + esc(v.v) + '">' + esc(v.nombre) + (Number(v.extra) ? ' <small>+' + pesos(v.extra) + '</small>' : '') + '</button>';
@@ -713,7 +720,8 @@ function pintarArmado() {
   }
   if (p.admiteExtras && CFG.extras.length) h += '<div class="grupo"><b>Extras</b><div class="chips">' + CFG.extras.map(x => '<button class="' + (a.extras.includes(x.id) ? 'on' : '') + '" data-ex="' + esc(x.id) + '">' + esc(x.nombre) + ' <small>+' + pesos(x.precio) + '</small></button>').join('') + '</div></div>';
   h += '<label class="et" for="notaArm">Nota para este renglón</label><input type="text" id="notaArm" maxlength="80" value="' + esc(a.nota) + '" placeholder="Por ejemplo: sin cebolla">';
-  h += '<div class="pie-hoja"><div class="mm"><button data-armar="menos">−</button><span>' + a.qty + '</span><button data-armar="mas">+</button></div><button class="b" data-armar="cerrar">Cancelar</button><button class="b prim grande" data-armar="ok">' + (a.i == null ? 'Agregar' : 'Guardar') + (nPers > 0 || a.persona > 0 ? ' a ' + esc(nomPers(a.persona).toLowerCase().replace(/^./, c => c.toUpperCase())) : '') + ' · ' + pesos(unit * a.qty) + '</button></div>';
+  const piezas = a.cant ? Object.values(a.cant).reduce((s, n) => s + n, 0) : a.qty;
+  h += '<div class="pie-hoja">' + (a.cant ? '<span class="crece"></span>' : '<div class="mm"><button data-armar="menos">−</button><span>' + a.qty + '</span><button data-armar="mas">+</button></div>') + '<button class="b" data-armar="cerrar">Cancelar</button><button class="b prim grande" data-armar="ok"' + (piezas ? '' : ' disabled') + '>' + (!piezas ? 'Marca cuántos de cada carne' : (a.i == null ? 'Agregar' : 'Guardar') + (a.cant ? ' ' + piezas : '') + (nPers > 0 || a.persona > 0 ? ' a ' + esc(nomPers(a.persona).toLowerCase().replace(/^./, c => c.toUpperCase())) : '') + ' · ' + pesos(unit * a.qty)) + '</button></div>';
   $('hoja').innerHTML = h;
 }
 function cerrarArmado() { armando = null; $('velo').classList.add('oculto'); }
@@ -826,10 +834,12 @@ document.addEventListener('click', async ev => {
     if (!b) return;
     const a = armando, p = producto(a.pid); a.nota = $('notaArm') ? $('notaArm').value : a.nota;
     if (d.op) { const o = lista(p.opciones).find(x => x.clave === d.op); if (o.tipo === 'una') a.elec[o.clave] = d.v; else { const l = lista(a.elec[o.clave]); a.elec[o.clave] = l.includes(d.v) ? l.filter(x => x !== d.v) : l.concat([d.v]); } limpiarOcultas(p, a.elec); }
+    else if (d.carne) a.cant[d.carne] = Math.max(0, Math.min(50, (a.cant[d.carne] || 0) + Number(d.d)));
     else if (d.ex) a.extras = a.extras.includes(d.ex) ? a.extras.filter(x => x !== d.ex) : a.extras.concat([d.ex]);
     else if (d.armar === 'mas') { if (a.qty < 50) a.qty++; }
     else if (d.armar === 'menos') { if (a.qty > 1) a.qty--; }
     else if (d.armar === 'cerrar') { cerrarArmado(); return; }
+    else if (d.armar === 'ok' && a.cant) { cerrarArmado(); for (const [carne, n] of Object.entries(a.cant)) if (n) agregarRen({ pid: a.pid, persona: a.persona, qty: n, elecciones: Object.assign(clone(a.elec), { carne }), extras: a.extras.slice(), nota: (a.nota || '').trim() }, null); return; }
     else if (d.armar === 'ok') { const i = a.i; cerrarArmado(); agregarRen({ pid: a.pid, persona: a.persona, qty: a.qty, elecciones: a.elec, extras: a.extras, nota: (a.nota || '').trim() }, i); return; }
     pintarArmado(); return;
   }
