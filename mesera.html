@@ -887,12 +887,32 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
 window.addEventListener('online', () => sincronizar());
 
-/* ---------- Candado contra el botón «atrás» del celular ---------- */
-// Se apilan entradas iguales en el historial: «atrás» solo baja una y la página se queda donde está (si hay una hoja abierta, la cierra).
-// El navegador solo respeta las que se crean después de tocar la pantalla; por eso se reponen en cada toque.
-function candado() { try { for (let i = ((history.state || {}).mm || 0) + 1; i <= 30; i++) history.pushState({ mm: i }, ''); } catch (e) { /* sin historial */ } }
-document.addEventListener('click', candado, true);
-window.addEventListener('popstate', () => { if (armando) cerrarArmado(); candado(); });
+/* ---------- Botón «atrás» del celular: pregunta antes de salir ---------- */
+// El navegador solo respeta las entradas de historial creadas al tocar la pantalla; por eso se reponen en cada toque.
+let saliendo = false;
+const avisoSalir = document.createElement('div');
+avisoSalir.id = 'salirAviso'; avisoSalir.className = 'oculto';
+avisoSalir.style.cssText = 'position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px';
+avisoSalir.innerHTML = '<div style="background:#fff;border-radius:14px;padding:20px;max-width:340px;width:100%;text-align:center"><p id="salirTxt" style="font-size:20px;font-weight:800;margin:0 0 16px">Vas a salir de la mesera, ¿estás segura?</p>'
+  + '<button class="b prim" id="salirNo" style="width:100%;min-height:54px;font-size:18px">No, quedarme</button><button class="b" id="salirSi" style="width:100%;min-height:48px;margin-top:10px">Sí, salir</button></div>';
+document.body.appendChild(avisoSalir);
+const nivel = () => (history.state || {}).mm || 0;
+function candado() { try { for (let i = nivel() + 1; i <= 3; i++) history.pushState({ mm: i }, ''); } catch (e) { /* sin historial */ } }
+document.addEventListener('click', ev => {
+  if (ev.target.closest('#salirSi')) return;
+  saliendo = false; candado();
+  if (ev.target.closest('#salirNo')) avisoSalir.classList.add('oculto');
+}, true);
+window.addEventListener('popstate', () => {
+  if (saliendo) return;
+  if (armando) { cerrarArmado(); return; }   // con un platillo abierto, «atrás» solo lo cierra
+  $('salirTxt').textContent = 'Vas a salir de la mesera, ¿estás segura?'; avisoSalir.classList.remove('oculto');
+});
+$('salirSi').addEventListener('click', () => {
+  saliendo = true; const n = nivel(); history.go(-(n + 1));
+  // Si la mesera era lo primero de la pestaña, el navegador no la deja cerrarse sola: se baja hasta el inicio y falta un «atrás».
+  setTimeout(() => { if (n) history.go(-n); $('salirTxt').textContent = 'Presiona «atrás» una vez más para salir.'; }, 500);
+});
 $('notaGen').addEventListener('input', guardarBorrador);
 
 /* ---------- Arranque ---------- */
