@@ -2,7 +2,7 @@
 // Solo guarda la «cáscara» de la app (HTML/CSS/JS/íconos) para que abra
 // rápido y se pueda instalar. NUNCA guarda respuestas de Supabase:
 // los datos del turno siempre se piden en vivo a la base.
-const CACHE = 'mesera-metates-v1';
+const CACHE = 'mesera-metates-v2';
 const SHELL = [
   './',
   './index.html',
@@ -45,7 +45,9 @@ self.addEventListener('fetch', (e) => {
           return res;
         })
         .catch(() => hit);
-      return hit || red;
+      // Las páginas (HTML) van primero a la red: un teléfono no debe quedarse con la pantalla vieja. Sin señal, sale la copia.
+      const esPagina = e.request.mode === 'navigate' || url.pathname.endsWith('.html');
+      return esPagina ? red : (hit || red);
     })
   );
 });
