@@ -305,7 +305,11 @@ function cartaDeMesa(base) {
     p.opciones = (p.opciones || [])
       .filter(o => !REGLA_MESA.gruposFuera.includes(o.clave))
       .map(o => o.clave === 'quitar' ? Object.assign(o, { valores: (o.valores || []).filter(v => !REGLA_MESA.deLaBarra.includes(v.v)) }) : o)
-      .filter(o => (o.valores || []).length > 0);
+      .filter(o => (o.valores || []).length > 0)
+      // LEER EL MENÚ ANTES DE PREGUNTAR: lo que la receta ya fija no se pregunta (San Blas lleva arroz; la quesadilla «de maíz» es de maíz)
+      .filter(o => !((p.id === 'b-sanblas' && o.clave === 'base') || (p.id === 'qm-natural' && o.clave === 'tortilla')))
+      // torta y verdura vienen en el Xalisco: no se preguntan, solo se pueden quitar
+      .map(o => ['torta', 'verdura'].includes(o.clave) ? Object.assign(o, { soloQuitar: true }) : o);
   }
   return c;
 }
@@ -699,8 +703,8 @@ function pintarCarrito() {
 function abrirArmado(p, i) {
   const r = i == null ? null : carrito[i];
   armando = { pid: p.id, i, persona: r ? (r.persona || 0) : persSel, qty: r ? r.qty : 1, elec: r ? clone(r.elecciones) : eleccionesPred(p), extras: r ? r.extras.slice() : [], nota: r ? r.nota : '' };
-  // platillo nuevo con carne: un contador por carne (1 asada, 1 chorizo y 1 mixto de una sola vez). Al cambiar un renglón se elige una.
-  if (!r && lista(p.opciones).some(o => o.clave === 'carne' && o.tipo === 'una')) armando.cant = {};
+  // solo la tanda de tacos: un contador por carne (1 asada, 1 chorizo y 1 mixto de una sola vez). Al cambiar un renglón se elige una.
+  if (!r && p.id === 't-taco') armando.cant = {};
   pintarArmado(); $('velo').classList.remove('oculto');
 }
 function pintarArmado() {
@@ -711,6 +715,11 @@ function pintarArmado() {
     if (opcionOculta(p, o, a.elec)) continue;   // p. ej. las salsas, cuando se eligió "Comer aquí"
     if (a.cant && o.clave === 'carne') {
       h += '<div class="grupo"><b>Carne: cuántos de cada una</b>' + lista(o.valores).map(v => '<div class="carne' + (a.cant[v.v] ? ' on' : '') + '"><span>' + esc(v.nombre) + '</span><button data-carne="' + esc(v.v) + '" data-d="-1" aria-label="Quitar ' + esc(v.nombre) + '">−</button><i>' + (a.cant[v.v] || 0) + '</i><button data-carne="' + esc(v.v) + '" data-d="1" aria-label="Agregar ' + esc(v.nombre) + '">+</button></div>').join('') + '</div>';
+      continue;
+    }
+    if (o.soloQuitar) {
+      const sin = a.elec[o.clave] === 'sin', v = lista(o.valores).find(x => x.v === 'sin');
+      h += '<div class="grupo"><b>Quitar ' + esc(o.nombre.toLowerCase()) + ' (solo si lo piden)</b><div class="chips"><button class="' + (sin ? 'on' : '') + '" data-op="' + esc(o.clave) + '" data-v="' + (sin ? 'con' : 'sin') + '">' + esc(v ? v.nombre : 'Sin ' + o.nombre) + '</button></div></div>';
       continue;
     }
     h += '<div class="grupo"><b>' + esc(o.nombre) + (o.tipo === 'varias' ? ' (puedes marcar varias)' : '') + '</b><div class="chips">' + lista(o.valores).map(v => {
