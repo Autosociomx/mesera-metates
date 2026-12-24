@@ -446,6 +446,7 @@ function cargarBorrador() {
   carrito = lista(b.carrito).filter(r => producto(r.pid));
   nPers = b.nPers || 0; persSel = b.persSel || 0; $('notaGen').value = b.nota || '';
 }
+const irInicio = () => ir(mesaSel && carrito.length ? 'comanda' : 'mesas');   // si quedó una comanda a medias, regresa a ella
 function limpiarCarrito() { carrito = []; nPers = 0; persSel = 0; $('notaGen').value = ''; guardarBorrador(); }
 
 /* =====================================================================
@@ -616,7 +617,7 @@ async function sincronizar() {
     } else { const antes = SYNC; SYNC = r; OFFSET_SRV = Date.parse(r.ahora) - Date.now(); avisarCambios(antes, r); aplicarTurno(); }
   } catch (e) {
     if (e.red) ONLINE = false; else { ONLINE = true; ERR_SERV = e.message; }
-    if (pantalla === 'cargando') ir('mesas');            // sin señal al abrir: se puede seguir armando comandas
+    if (pantalla === 'cargando') irInicio();             // sin señal al abrir: se puede seguir armando comandas
   } finally { enSync = false; if (SES) { pintarSync(); programar(); } }
 }
 function programar() { clearTimeout(timerSync); if (SES) timerSync = setTimeout(sincronizar, document.hidden ? 20000 : 4000); }
@@ -628,9 +629,9 @@ function aplicarTurno() {
   const ab = !!SYNC.turno_abierto;
   if (turnoPrev === null) {
     if (!ab) { if (['cargando', 'entrar'].includes(pantalla)) ir('espera'); }
-    else if (['cargando', 'entrar', 'espera', 'cerrado'].includes(pantalla)) ir('mesas');
+    else if (['cargando', 'entrar', 'espera', 'cerrado'].includes(pantalla)) irInicio();
   } else if (turnoPrev && !ab) { if (pantalla !== 'mis') ir('cerrado'); }
-  else if (!turnoPrev && ab) { if (['espera', 'cerrado'].includes(pantalla)) ir('mesas'); }
+  else if (!turnoPrev && ab) { if (['espera', 'cerrado'].includes(pantalla)) irInicio(); }
   turnoPrev = ab;
 }
 function pintarEspera() { $('esperaTit').textContent = 'Hola, ' + SES.mesera.nombre; $('esperaEst').textContent = ONLINE ? 'Revisando cada 4 segundos · última revisión ' + new Date().toTimeString().slice(0, 8) : 'Sin conexión: reintentando…'; }
@@ -886,12 +887,20 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
 window.addEventListener('online', () => sincronizar());
 
+/* ---------- Candado contra el botón «atrás» del celular ---------- */
+// Se apilan entradas iguales en el historial: «atrás» solo baja una y la página se queda donde está (si hay una hoja abierta, la cierra).
+// El navegador solo respeta las que se crean después de tocar la pantalla; por eso se reponen en cada toque.
+function candado() { try { for (let i = ((history.state || {}).mm || 0) + 1; i <= 30; i++) history.pushState({ mm: i }, ''); } catch (e) { /* sin historial */ } }
+document.addEventListener('click', candado, true);
+window.addEventListener('popstate', () => { if (armando) cerrarArmado(); candado(); });
+$('notaGen').addEventListener('input', guardarBorrador);
+
 /* ---------- Arranque ---------- */
 $('fechaEntrega').textContent = '15 de diciembre de 2026';
 if (LIBRE) { $('bSalir').classList.add('oculto'); $('bCerradoSalir').classList.add('oculto'); }   // sin cuentas no hay "salir"
 if (!CONFIG_OK) ir('config');
 else if (!SES) { if (!LIBRE) ir('entrar'); else if (CRED) { ir('cargando'); reentrarLibre(''); } else pintarLibre(); }
-else { cargarBorrador(); ir('cargando'); sincronizar(); setTimeout(() => { if (pantalla === 'cargando') ir('mesas'); }, 8000); }
+else { cargarBorrador(); ir('cargando'); sincronizar(); setTimeout(() => { if (pantalla === 'cargando') irInicio(); }, 8000); }
 
 </script>
 </body>
